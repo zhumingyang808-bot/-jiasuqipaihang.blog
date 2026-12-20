@@ -1,0 +1,116 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { href: '/ranking/', label: '排行榜' },
+  { href: '/recommend/', label: '加速器推荐' },
+  { href: '/airport/', label: '机场推荐' },
+  { href: '/tizi/', label: '梯子推荐' },
+  { href: '/vpn/', label: 'VPN推荐' },
+  { href: '/brands/', label: '品牌大全' },
+  { href: '/tools/', label: '选购工具' },
+  { href: '/clients/', label: '客户端' },
+  { href: '/articles/', label: '教程评测' },
+];
+
+function isCurrent(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header" data-pagefind-ignore>
+  <div class="container header-inner">
+    <a class="brand-mark" href="/" aria-label="加速器排行榜首页">
+      <span class="brand-mark-badge" aria-hidden="true">加</span>
+      <span>加速器排行榜</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a class="icon-btn" href="/compare/" aria-label="多品牌对比">对比</a>
+      <a class="icon-btn" href="/search/" aria-label="站内搜索">搜索</a>
+      <button
+        type="button"
+        class="icon-btn mobile-menu-toggle"
+        id="mobileMenuOpen"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        菜单
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobileDrawer" aria-hidden="true" data-pagefind-ignore>
+  <div class="mobile-drawer-panel" role="dialog" aria-modal="true" aria-label="移动端导航菜单">
+    <div class="mobile-drawer-head">
+      <strong style="color: var(--cyan-glacier);">加速器排行榜 · 导航</strong>
+      <button type="button" class="icon-btn" id="mobileMenuClose" aria-label="关闭导航菜单">关闭</button>
+    </div>
+    <nav class="mobile-nav-list" aria-label="移动端主导航">
+      <a href="/" aria-current={currentPath === '/' ? 'page' : undefined}>首页</a>
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+          <span>{item.label}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ))}
+      <a href="/fanqiang/" aria-current={isCurrent('/fanqiang/') ? 'page' : undefined}>科学上网指南</a>
+      <a href="/technology/" aria-current={isCurrent('/technology/') ? 'page' : undefined}>网络技术</a>
+      <a href="/plans/" aria-current={isCurrent('/plans/') ? 'page' : undefined}>套餐价格</a>
+      <a href="/compare/" aria-current={isCurrent('/compare/') ? 'page' : undefined}>品牌对比</a>
+      <a href="/reports/" aria-current={isCurrent('/reports/') ? 'page' : undefined}>深度评测</a>
+    </nav>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const openBtn = document.getElementById('mobileMenuOpen');
+    const closeBtn = document.getElementById('mobileMenuClose');
+    const drawer = document.getElementById('mobileDrawer');
+    if (!openBtn || !closeBtn || !drawer) return;
+
+    let lastScrollY = 0;
+    const close = () => {
+      drawer.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      window.scrollTo(0, lastScrollY);
+      openBtn.focus();
+    };
+
+    const open = () => {
+      lastScrollY = window.scrollY;
+      drawer.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    };
+
+    openBtn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    drawer.addEventListener('click', (e) => {
+      if (e.target === drawer) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) close();
+    });
+  })();
+</script>

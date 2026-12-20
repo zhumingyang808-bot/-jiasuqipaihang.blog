@@ -1,0 +1,302 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
+import { BRANDS } from '../../data/brands';
+import { SITE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const rawChineseCount = (entry.body?.match(/[\u4e00-\u9fff]/g) || []).length;
+const estReadMins = Math.max(4, Math.round(rawChineseCount / 420));
+
+const relatedBrands = BRANDS.filter((b) => entry.data.relatedBrands.includes(b.slug));
+const allArticles = await getCollection('articles');
+const relatedArticles = allArticles
+  .filter((a) => a.id !== entry.id && a.data.category === entry.data.category)
+  .slice(0, 3);
+
+const articleLd: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.description,
+    inLanguage: 'zh-CN',
+    datePublished: entry.data.publishDate,
+    dateModified: entry.data.updatedDate,
+    mainEntityOfPage: `${SITE.domain}/articles/${entry.id}/`,
+    author: { '@type': 'Organization', name: SITE.name },
+    publisher: { '@id': `${SITE.domain}/#organization` },
+    image: `${SITE.domain}/og-cover.svg`,
+  },
+];
+
+if (entry.data.faq && entry.data.faq.length > 0) {
+  articleLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entry.data.faq.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={`${entry.data.title} - ${SITE.name}`}
+  description={entry.data.description}
+  ogType="article"
+  publishedTime={entry.data.publishDate}
+  modifiedTime={entry.data.updatedDate}
+  jsonLd={articleLd}
+>
+  <div class="reading-progress-track" aria-hidden="true" data-pagefind-ignore>
+    <div class="reading-progress-fill" id="readingProgress"></div>
+  </div>
+
+  <section class="article-masthead">
+    <div class="container">
+      <Breadcrumb
+        items={[
+          { label: '首页', href: '/' },
+          { label: '评测与教程', href: '/articles/' },
+          { label: entry.data.title },
+        ]}
+      />
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px;">
+        <span class="badge badge-cyan">{entry.data.categoryLabel}</span>
+        <span class="badge mono">预计阅读 {estReadMins} 分钟</span>
+        <span class="badge mono">资料更新：{entry.data.updatedDate}</span>
+      </div>
+
+      <h1 style="max-width: 24ch; margin-bottom: 16px;">{entry.data.title}</h1>
+
+      <div class="core-conclusion-box">
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--cyan-glacier); margin-bottom: 6px;">
+          核心结论速览
+        </div>
+        <p style="margin: 0; font-size: 1.02rem; color: var(--text-primary); line-height: 1.74;">
+          {entry.data.description}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="container section" style="padding-top: 34px;">
+    <!-- Mobile Collapsible TOC -->
+    {tocHeadings.length > 0 && (
+      <details class="card mobile-toc-box" style="margin-bottom: 24px; padding: 14px 18px;" data-pagefind-ignore>
+        <summary style="cursor: pointer; font-weight: 650; color: var(--cyan-glacier);">展开本文目录（{tocHeadings.length} 节）</summary>
+        <ul style="list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px;">
+          {tocHeadings.map((h) => (
+            <li style={h.depth === 3 ? 'padding-left: 12px;' : undefined}>
+              <a href={`#${h.slug}`} style="color: var(--text-secondary); font-size: 0.88rem;">{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+
+    <div class="article-layout">
+      <article class="prose magazine-prose" data-article-body>
+        <Content />
+
+        {entry.data.faq.length > 0 && (
+          <section style="margin-top: 44px;">
+            <h2>常见问题解答</h2>
+            <div style="display: grid; gap: 12px;">
+              {entry.data.faq.map((f, idx) => (
+                <details class="card" style="padding: 16px 20px;" open={idx === 0}>
+                  <summary style="cursor: pointer; font-weight: 650; font-size: 1.02rem; color: var(--text-primary);">
+                    <span class="mono" style="color: var(--cyan-glacier); margin-right: 8px;">Q{idx + 1}.</span>
+                    {f.q}
+                  </summary>
+                  <p style="margin: 10px 0 0; font-size: 0.94rem;">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <footer class="card" style="margin-top: 40px; background: rgba(17, 19, 27, 0.9); border-color: rgba(109, 229, 224, 0.25);">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--cyan-glacier); margin-bottom: 6px;">
+            资料来源与更新说明
+          </div>
+          <p style="margin: 0 0 6px; font-size: 0.9rem;">
+            <strong>资料来源：</strong>{entry.data.sourceNote}
+          </p>
+          <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+            发布日期：{entry.data.publishDate} · 最近更新：{entry.data.updatedDate}。套餐价格与优惠适用范围以服务商官网结算页面实时显示为准。
+          </p>
+        </footer>
+
+        <!-- Bottom Next-Step Entry -->
+        <div class="card" style="margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;" data-pagefind-ignore>
+          <div>
+            <strong style="color: var(--text-primary); display: block;">下一步实用入口</strong>
+            <span style="font-size: 0.86rem; color: var(--text-secondary);">按预算筛选套餐、并排对比品牌或查看 8 大分类排行榜。</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <a href="/ranking/" class="btn btn-primary btn-sm">查看排行榜</a>
+            <a href="/tools/#smart-filter" class="btn btn-metal btn-sm">筛选套餐</a>
+            <a href="/compare/" class="btn btn-ghost btn-sm">品牌对比</a>
+          </div>
+        </div>
+      </article>
+
+      <aside class="article-aside" style="display: grid; gap: 18px;" data-pagefind-ignore>
+        {tocHeadings.length > 0 && (
+          <nav class="toc-box desktop-toc-box" aria-label="文章目录">
+            <strong style="font-size: 0.84rem; color: var(--cyan-glacier);">本文目录</strong>
+            <ul id="desktopTocList">
+              {tocHeadings.map((h) => (
+                <li style={h.depth === 3 ? 'padding-left: 12px;' : undefined}>
+                  <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {relatedBrands.length > 0 && (
+          <div class="card" style="padding: 18px;">
+            <strong style="font-size: 0.84rem; color: var(--violet-iridescent);">文中涉及品牌</strong>
+            <div style="display: grid; gap: 12px; margin-top: 12px;">
+              {relatedBrands.map((b) => (
+                <div style="padding-bottom: 10px; border-bottom: 1px solid var(--titanium-dim);">
+                  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <BrandIcon brand={b} size={34} />
+                    <div style="min-width: 0;">
+                      <a href={`/brands/${b.slug}/`} style="color: var(--text-primary); font-weight: 650; display: block;">{b.name}</a>
+                      <span class="mono" style="font-size: 0.76rem; color: var(--cyan-glacier);">{b.entryPriceDisplay}</span>
+                    </div>
+                  </div>
+                  {b.couponCode && (
+                    <div class="mono" style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 6px;">优惠码：{b.couponCode}</div>
+                  )}
+                  <div style="display: flex; gap: 8px;">
+                    <AffiliateLink href={b.affiliateUrl} brandName={b.name} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink>
+                    <a href={`/brands/${b.slug}/`} class="btn btn-ghost btn-sm">档案</a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </aside>
+    </div>
+
+    {relatedArticles.length > 0 && (
+      <section style="margin-top: 48px; padding-top: 30px; border-top: 1px solid var(--titanium-dim);" data-pagefind-ignore>
+        <h2>相关阅读推荐</h2>
+        <div class="grid-3">
+          {relatedArticles.map((art) => (
+            <a href={`/articles/${art.id}/`} class="card card-hover" style="display: block;">
+              <span class="badge badge-cyan">{art.data.categoryLabel}</span>
+              <h3 style="margin-top: 10px; font-size: 1.04rem;">{art.data.title}</h3>
+              <p class="line-clamp-2" style="margin: 0; font-size: 0.86rem;">{art.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+
+  <style>
+    .mobile-toc-box {
+      display: none;
+    }
+    @media (max-width: 1024px) {
+      .mobile-toc-box {
+        display: block;
+      }
+      .desktop-toc-box {
+        display: none;
+      }
+    }
+    .toc-box a.toc-active {
+      color: var(--cyan-glacier);
+      font-weight: 650;
+    }
+  </style>
+
+  <script is:inline>
+    (() => {
+      const bar = document.getElementById('readingProgress');
+      const body = document.querySelector('[data-article-body]');
+      if (bar && body) {
+        const update = () => {
+          const rect = body.getBoundingClientRect();
+          const total = Math.max(1, body.scrollHeight - window.innerHeight * 0.6);
+          const passed = Math.max(0, -rect.top);
+          const pct = Math.min(100, Math.max(0, (passed / total) * 100));
+          bar.style.width = `${pct.toFixed(1)}%`;
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      }
+
+      // Active TOC scroll-spy highlight
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        const headingMap = new Map();
+        tocLinks.forEach((a) => {
+          const id = a.getAttribute('data-toc-link');
+          const el = id ? document.getElementById(id) : null;
+          if (el) headingMap.set(el, a);
+        });
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const ent of entries) {
+              if (ent.isIntersecting) {
+                tocLinks.forEach((l) => l.classList.remove('toc-active'));
+                headingMap.get(ent.target)?.classList.add('toc-active');
+                break;
+              }
+            }
+          },
+          { rootMargin: '-90px 0px -70% 0px', threshold: 0 },
+        );
+        headingMap.forEach((_, el) => io.observe(el));
+      }
+
+      // One-click copy button for code blocks
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        pre.style.position = 'relative';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = '复制代码';
+        btn.className = 'btn btn-ghost btn-sm';
+        btn.style.cssText = 'position:absolute;top:8px;right:8px;min-height:30px;padding:4px 10px;font-size:0.74rem;';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.textContent || pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(code.trim());
+            btn.textContent = '已复制';
+            setTimeout(() => { btn.textContent = '复制代码'; }, 1600);
+          } catch {}
+        });
+        pre.appendChild(btn);
+      });
+    })();
+  </script>
+</BaseLayout>

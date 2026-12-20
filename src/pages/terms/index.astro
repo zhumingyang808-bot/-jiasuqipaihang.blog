@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="使用条款与免责声明｜加速器排行榜"
+  description="加速器排行榜（jiasuqipaihang.blog）内容使用条款、网络合规提醒与第三方服务免责声明。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '使用条款与免责声明' }]} />
+    <div class="eyebrow">TERMS & DISCLAIMER</div>
+    <h1>使用条款与免责声明</h1>
+    <div class="prose">
+      <h2>内容参考性质</h2>
+      <p>
+        本站发布的品牌档案、套餐价格、客户端教程与网络技术文章仅供信息参考与技术交流。实际网络速度、延迟与平台解锁情况会随本地运营商、时段与节点负载波动，请以实际使用体验及服务商官网结算页面为准。
+      </p>
+      <h2>第三方服务责任界定</h2>
+      <p>
+        本站并非任何第三方网络加速服务的实际运营主体。购买任何订阅或使用相关软件前，请您自行阅读对应服务商的服务条款并遵守所在地适用法律法规。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

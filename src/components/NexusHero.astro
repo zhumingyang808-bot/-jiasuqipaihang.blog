@@ -1,0 +1,440 @@
+---
+import { BRANDS, getAllFlattenedPlans } from '../data/brands';
+import { formatYuan } from '../lib/pricing';
+
+const totalBrands = BRANDS.length;
+const totalPlans = getAllFlattenedPlans().length;
+const couponCount = BRANDS.filter((b) => Boolean(b.couponCode)).length;
+const topBrand = BRANDS[0];
+const topPlan = topBrand.plans[0];
+const topDiscountPrice = topPlan.discountedPrice ? formatYuan(topPlan.discountedPrice) : formatYuan(topPlan.price);
+---
+
+<section class="hero-stage" id="heroStage">
+  <div class="hero-ambient" aria-hidden="true"></div>
+  <div class="hero-floor" aria-hidden="true"></div>
+
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">2027 选购前瞻 · 资料更新 2026-12-19</div>
+      <h1>翻墙加速器排行榜</h1>
+      <p class="hero-subtitle">2027 选购前瞻｜机场推荐、梯子推荐、VPN 对比与科学上网教程</p>
+      <p class="hero-desc">
+        收录30家网络加速服务品牌，对比套餐价格、流量额度、专线线路与设备支持，提供翻墙加速器推荐、机场排行榜、梯子选购及VPN使用指南。
+      </p>
+
+      <div class="hero-cta-row">
+        <a class="btn btn-primary" href="/ranking/">查看加速器排行榜</a>
+        <a class="btn btn-metal" href="/tools/#smart-filter">筛选合适套餐</a>
+        <a class="btn btn-ghost" href="/brands/">浏览品牌大全</a>
+      </div>
+
+      <div class="hero-kpi-strip" aria-label="站点收录统计">
+        <div class="hero-kpi">
+          <span class="mono">{totalBrands}</span>
+          <small>收录品牌</small>
+        </div>
+        <div class="hero-kpi">
+          <span class="mono">{totalPlans}</span>
+          <small>收录套餐</small>
+        </div>
+        <div class="hero-kpi">
+          <span class="mono">{couponCount}</span>
+          <small>可用优惠码</small>
+        </div>
+        <div class="hero-kpi">
+          <span class="mono">8</span>
+          <small>分类排行榜</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual" id="heroVisual" aria-hidden="true">
+      <div class="sculpture-rig" id="sculptureRig">
+        <!-- Two clean glass-refraction spatial arcs (reduced clutter) -->
+        <div class="refract-arc refract-arc-outer"></div>
+        <div class="refract-arc refract-arc-inner"></div>
+
+        <!-- Enlarged (+25%) Irregular Liquid-Titanium & Glass Core Sculpture -->
+        <div class="ti-sculpture">
+          <div class="ti-liquid-body"></div>
+          <div class="ti-glass-lens"></div>
+          <div class="ti-soft-specular"></div>
+          <div class="ti-fresnel-rim"></div>
+        </div>
+
+        <!-- Three Refined Frosted-Glass Floating Panels -->
+        <div class="glass-panel glass-panel-1" data-depth="1.2">
+          <span class="panel-kicker">编辑首选</span>
+          <strong>{topBrand.name} · 折后参考价 {topDiscountPrice}/月</strong>
+          <small>{topPlan.trafficGb}GB · 优惠码 {topBrand.couponCode}</small>
+        </div>
+        <div class="glass-panel glass-panel-2" data-depth="0.8">
+          <span class="panel-kicker">套餐价格对比</span>
+          <strong>月付、年付、一次性套餐</strong>
+          <small>统一核算每 GB 成本</small>
+        </div>
+        <div class="glass-panel glass-panel-3" data-depth="1.0">
+          <span class="panel-kicker">使用教程与排障</span>
+          <strong>Clash、Shadowrocket、sing-box</strong>
+          <small>全平台配置与网络诊断</small>
+        </div>
+      </div>
+
+      <!-- Independent Lightweight Mobile Summary Cards -->
+      <div class="hero-mobile-panels">
+        <div class="hero-m-panel">
+          <span class="panel-kicker">编辑首选</span>
+          <strong>{topBrand.name} {topDiscountPrice}/月</strong>
+          <small>{topPlan.trafficGb}GB · 优惠码 {topBrand.couponCode}</small>
+        </div>
+        <div class="hero-m-panel">
+          <span class="panel-kicker">教程与对比</span>
+          <strong>{totalBrands} 家品牌 · {totalPlans} 档套餐</strong>
+          <small>Clash / Shadowrocket / sing-box</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-stage {
+    position: relative;
+    overflow: hidden;
+    padding: 56px 0 64px;
+    border-bottom: 1px solid var(--titanium-dim);
+    background: #08090d;
+  }
+
+  .hero-ambient {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 48% 60% at 72% 48%, rgba(201, 205, 215, 0.11), transparent 64%),
+      radial-gradient(circle at 67% 40%, rgba(109, 229, 224, 0.12), transparent 36%),
+      radial-gradient(circle at 78% 60%, rgba(167, 139, 250, 0.14), transparent 42%),
+      linear-gradient(180deg, rgba(17, 19, 27, 0.6) 0%, rgba(8, 9, 13, 0.98) 100%);
+    pointer-events: none;
+  }
+
+  .hero-floor {
+    position: absolute;
+    inset: auto -10% -135px -10%;
+    height: 290px;
+    background-image:
+      linear-gradient(rgba(201, 205, 215, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201, 205, 215, 0.09) 1px, transparent 1px);
+    background-size: 56px 56px;
+    transform: perspective(760px) rotateX(70deg);
+    transform-origin: center top;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.44), transparent 84%);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.12rem, 2vw, 1.44rem);
+    font-weight: 600;
+    color: var(--titanium);
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+
+  .hero-desc {
+    max-width: 54ch;
+    font-size: 1rem;
+    color: #b4b9c8;
+    margin-bottom: 26px;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .hero-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--titanium-dim);
+  }
+
+  .hero-kpi span {
+    display: block;
+    font-size: 1.48rem;
+    font-weight: 800;
+    background: linear-gradient(180deg, #ffffff 12%, #c9cdd7 95%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.15;
+  }
+
+  .hero-kpi small {
+    font-size: 0.78rem;
+    color: #9ba1b2;
+  }
+
+  .hero-visual {
+    position: relative;
+    min-height: 450px;
+    display: grid;
+    place-items: center;
+    perspective: 1250px;
+  }
+
+  .sculpture-rig {
+    position: relative;
+    width: 460px;
+    height: 450px;
+    max-width: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.28s ease-out;
+  }
+
+  /* Enlarged (+25%) Irregular Liquid-Titanium Sculpture */
+  .ti-sculpture {
+    position: absolute;
+    inset: 50%;
+    width: 232px;
+    height: 232px;
+    transform: translate(-50%, -50%);
+    transform-style: preserve-3d;
+  }
+
+  .ti-liquid-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 42% 58% 54% 46% / 47% 41% 59% 53%;
+    background:
+      radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.92) 0%, rgba(226, 231, 242, 0.65) 18%, transparent 45%),
+      radial-gradient(circle at 74% 76%, rgba(109, 229, 224, 0.34) 0%, transparent 46%),
+      conic-gradient(from 215deg at 52% 48%, #151822 0deg, #4f576c 52deg, #edf1fa 112deg, #747d96 176deg, #1b1f2d 242deg, #a7b1ca 308deg, #151822 360deg);
+    box-shadow:
+      inset -28px -32px 48px rgba(6, 7, 11, 0.94),
+      inset 20px 18px 34px rgba(255, 255, 255, 0.56),
+      inset -10px 14px 28px rgba(109, 229, 224, 0.25),
+      0 26px 70px rgba(0, 0, 0, 0.78),
+      0 0 46px rgba(167, 139, 250, 0.14);
+    animation: liquidSculpt 14s ease-in-out infinite alternate;
+  }
+
+  .ti-glass-lens {
+    position: absolute;
+    inset: 22px;
+    border-radius: 52% 48% 46% 54% / 48% 54% 46% 52%;
+    background: linear-gradient(138deg, rgba(255, 255, 255, 0.32) 0%, rgba(201, 205, 215, 0.08) 38%, rgba(118, 84, 255, 0.18) 72%, rgba(109, 229, 224, 0.22) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(6px);
+    transform: translateZ(20px);
+  }
+
+  .ti-soft-specular {
+    position: absolute;
+    top: 26px;
+    left: 38px;
+    width: 82px;
+    height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.72), transparent 72%);
+    transform: rotate(-28deg) translateZ(28px);
+    filter: blur(4px);
+  }
+
+  .ti-fresnel-rim {
+    position: absolute;
+    inset: -10px;
+    border-radius: 46% 54% 50% 50% / 50% 45% 55% 50%;
+    border: 1.5px solid transparent;
+    background: linear-gradient(140deg, rgba(255, 255, 255, 0.65), rgba(109, 229, 224, 0.34), rgba(167, 139, 250, 0.42)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.72;
+  }
+
+  .refract-arc {
+    position: absolute;
+    inset: 50%;
+    border-radius: 50%;
+    transform-style: preserve-3d;
+    pointer-events: none;
+  }
+
+  .refract-arc-outer {
+    width: 372px;
+    height: 372px;
+    margin: -186px 0 0 -186px;
+    border: 1.5px solid rgba(201, 205, 215, 0.32);
+    box-shadow: 0 0 24px rgba(109, 229, 224, 0.1);
+    transform: rotateX(70deg) rotateY(-16deg);
+    animation: gentleOrbitA 24s linear infinite;
+  }
+
+  .refract-arc-inner {
+    width: 312px;
+    height: 312px;
+    margin: -156px 0 0 -156px;
+    border: 1px solid rgba(109, 229, 224, 0.38);
+    transform: rotateX(62deg) rotateY(24deg);
+    animation: gentleOrbitB 30s linear infinite reverse;
+  }
+
+  .glass-panel {
+    position: absolute;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: linear-gradient(150deg, rgba(25, 28, 40, 0.82), rgba(13, 15, 23, 0.78));
+    border: 1px solid rgba(201, 205, 215, 0.28);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    max-width: 235px;
+    transition: transform 0.26s ease-out;
+  }
+
+  .panel-kicker {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--cyan-glacier);
+    margin-bottom: 3px;
+  }
+
+  .glass-panel strong,
+  .hero-m-panel strong {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    line-height: 1.32;
+  }
+
+  .glass-panel small,
+  .hero-m-panel small {
+    display: block;
+    font-size: 0.74rem;
+    color: #b0b6c6;
+    margin-top: 2px;
+  }
+
+  .glass-panel-1 {
+    top: 12px;
+    right: -10px;
+  }
+
+  .glass-panel-2 {
+    bottom: 34px;
+    left: -18px;
+  }
+
+  .glass-panel-3 {
+    bottom: -4px;
+    right: 4px;
+  }
+
+  .hero-mobile-panels {
+    display: none;
+  }
+
+  @keyframes liquidSculpt {
+    0% { border-radius: 42% 58% 54% 46% / 47% 41% 59% 53%; transform: scale(1) rotate(0deg); }
+    50% { border-radius: 54% 46% 44% 56% / 43% 56% 44% 57%; transform: scale(1.03) rotate(7deg); }
+    100% { border-radius: 48% 52% 55% 45% / 53% 46% 54% 47%; transform: scale(0.99) rotate(-5deg); }
+  }
+
+  @keyframes gentleOrbitA {
+    from { transform: rotateX(70deg) rotateY(-16deg) rotateZ(0deg); }
+    to { transform: rotateX(70deg) rotateY(-16deg) rotateZ(360deg); }
+  }
+
+  @keyframes gentleOrbitB {
+    from { transform: rotateX(62deg) rotateY(24deg) rotateZ(0deg); }
+    to { transform: rotateX(62deg) rotateY(24deg) rotateZ(360deg); }
+  }
+
+  @media (max-width: 980px) {
+    .hero-stage {
+      padding: 32px 0 40px;
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .hero-visual {
+      min-height: auto;
+      gap: 14px;
+    }
+    .sculpture-rig {
+      width: 220px;
+      height: 210px;
+    }
+    .ti-sculpture {
+      width: 132px;
+      height: 132px;
+    }
+    .refract-arc-outer { width: 204px; height: 204px; margin: -102px 0 0 -102px; }
+    .refract-arc-inner { width: 170px; height: 170px; margin: -85px 0 0 -85px; }
+    .glass-panel {
+      display: none;
+    }
+    .hero-mobile-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .hero-m-panel {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(17, 19, 27, 0.88);
+      border: 1px solid var(--titanium-dim);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .hero-kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hero-cta-row .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const stage = document.getElementById('heroStage');
+    const rig = document.getElementById('sculptureRig');
+    const panels = document.querySelectorAll('.glass-panel[data-depth]');
+    if (!stage || !rig || window.innerWidth <= 980) return;
+
+    stage.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      rig.style.transform = `rotateY(${(nx * 9).toFixed(2)}deg) rotateX(${(-ny * 7).toFixed(2)}deg)`;
+      panels.forEach((p) => {
+        const d = Number(p.getAttribute('data-depth') || 1);
+        p.style.transform = `translate3d(${(nx * 14 * d).toFixed(1)}px, ${(ny * 10 * d).toFixed(1)}px, 0)`;
+      });
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      rig.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      panels.forEach((p) => {
+        p.style.transform = 'translate3d(0, 0, 0)';
+      });
+    });
+  })();
+</script>

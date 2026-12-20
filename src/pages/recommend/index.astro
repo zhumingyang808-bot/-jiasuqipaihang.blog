@@ -1,0 +1,99 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { getTopBrands } from '../../data/brands';
+
+const topBrands = getTopBrands(6);
+const related = (await getCollection('articles')).filter((a) =>
+  ['recommend', 'reports'].includes(a.data.category),
+);
+const recommendFaq = [
+  {
+    q: '2026 与 2027 年选择网络加速器，预算应该控制在多少？',
+    a: '常规个人日常办公、查阅海外资料与轻中度影音使用，月付 15–25 元（对应 100GB–200GB 流量）或百元以内轻量年付已能覆盖绝大多数场景；仅当需要 1TB 大流量或独立美国静态住宅 IP 时才需要更高预算。',
+  },
+  {
+    q: '跨境网络加速器与国内网游加速器有什么本质区别？',
+    a: '跨境网络加速器（代理/机场/梯子）基于代理协议提供全局或按规则分流的海外网页、AI 与流媒体访问能力；游戏加速器仅针对特定游戏服务器进程做 UDP 路由优化，无法替代常规跨境网络访问。',
+  },
+  {
+    q: '新手应该直接买年付还是先买月付？',
+    a: '建议优先购买 1 个月低门槛月付（如快狸小狸折后 ¥17.60、光速云 ¥17 或极连云 ¥18），在自己常用的宽带与晚高峰时段确认实际体验后，再决定续费年付或升级大容量套餐。',
+  },
+];
+
+const recommendLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: recommendFaq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 加速器推荐｜稳定、便宜、好用的网络加速器选购决策指南"
+  description="2027 网络加速器推荐支柱页：系统梳理稳定加速器、便宜加速器与高速加速器的选购标准，按预算带、流量消耗与付费周期给出清晰决策路径。"
+  jsonLd={recommendLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '加速器推荐' }]} />
+    <div class="eyebrow">PILLAR 01 // ACCELERATOR BUYING GUIDE</div>
+    <h1>2027 网络加速器推荐</h1>
+    <p style="max-width: 74ch; font-size: 1.04rem;">
+      <strong>直接结论：</strong>如果你寻找的是用于海外办公、AI 工具（ChatGPT/Gemini）、国际流媒体与跨区信息检索的<strong>跨境网络代理加速器</strong>（区别于仅优化国内游戏服延迟的游戏加速器），2027 年优先按“月度流量消耗 + 付费习惯”决策：日常均衡且看重 IEPL 专线与多设备不限在线，优先看<strong>快狸</strong>（优惠码 <code>kl888</code> 折后 ¥17.60/月 150GB）；需要 600GB 大容量不限时储备看<strong>极连云</strong>；追求百元内年付看<strong>光年梯</strong>（¥89/年）；预算 17 元低门槛月付或 247GB 永久包看<strong>光速云</strong>。
+    </p>
+
+    <div class="grid-3" style="margin: 28px 0 42px;">
+      <div class="card">
+        <span class="badge badge-cyan">场景 A · 日常主力</span>
+        <h2 style="font-size: 1.2rem; margin-top: 10px;">月度 100GB–300GB 办公与影音</h2>
+        <p style="font-size: 0.9rem;">建议选择 1 倍倍率、支持 IEPL/IPLC 专线的月付套餐，优先对比快狸小狸/灵狸、极连云与光年梯。</p>
+      </div>
+      <div class="card">
+        <span class="badge badge-violet">场景 B · 长期省心</span>
+        <h2 style="font-size: 1.2rem; margin-top: 10px;">百元内年度轻量在线</h2>
+        <p style="font-size: 0.9rem;">每月消耗低于 60GB 时，年付折合月均仅 ¥7.4–¥8，可重点对比光年梯年付（¥89/年）与快狸森狸（折后 ¥96/年）。</p>
+      </div>
+      <div class="card">
+        <span class="badge">场景 C · 备用不限时</span>
+        <h2 style="font-size: 1.2rem; margin-top: 10px;">低频使用或第二备用订阅</h2>
+        <p style="font-size: 0.9rem;">不按月清零的一次性流量包更具性价比，可参考快狸狸王 100G/300G、光速云 247GB、U1S1 288GB 或灵猫 100GB。</p>
+      </div>
+    </div>
+
+    <h2>年度重点推荐网络加速器（前六梯队）</h2>
+    <div style="display: grid; gap: 16px; margin-top: 16px;">
+      {topBrands.map((b) => (
+        <BrandCard brand={b} compact />
+      ))}
+    </div>
+
+    <section style="margin-top: 48px;">
+      <h2>加速器选购常见问题（FAQ）</h2>
+      <div style="display: grid; gap: 12px; margin-bottom: 40px;">
+        {recommendFaq.map((f) => (
+          <details class="card" style="padding: 16px 20px;" open>
+            <summary style="cursor: pointer; font-weight: 650; color: var(--text-primary);">{f.q}</summary>
+            <p style="margin: 10px 0 0; font-size: 0.92rem;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <h2>延伸选购指南与深度评测</h2>
+      <div class="grid-3">
+        {related.slice(0, 6).map((art) => (
+          <a href={`/articles/${art.id}/`} class="card card-hover" style="display: block;">
+            <span class="badge badge-cyan">{art.data.categoryLabel}</span>
+            <h3 style="margin-top: 10px; font-size: 1.06rem;">{art.data.title}</h3>
+            <p style="margin: 0; font-size: 0.88rem;">{art.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

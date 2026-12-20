@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'clients');
+---
+
+<BaseLayout
+  title="客户端教程中心｜Windows、macOS、iOS、Android、Clash 与 sing-box 配置"
+  description="全平台代理客户端配置与进阶手册：涵盖 Clash Verge Rev、Mihomo、Shadowrocket、sing-box、v2rayNG 与家庭路由器透明代理完整教程。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '客户端教程' }]} />
+    <div class="eyebrow">CLIENT ENCYCLOPEDIA // CROSS-PLATFORM</div>
+    <h1>客户端教程中心</h1>
+    <p style="max-width: 72ch;">
+      严格区分图形界面（GUI）、底层代理内核（Mihomo / sing-box / Xray）与服务商自研应用。以下教程按操作系统与内核分类，附完整分流、订阅更新与权限恢复指引。
+    </p>
+
+    <div class="table-wrap" style="margin: 24px 0 38px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>平台</th>
+            <th>主流客户端</th>
+            <th>底层内核</th>
+            <th>特点与适用人群</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Windows</strong></td>
+            <td>Clash Verge Rev / Mihomo Party</td>
+            <td>Mihomo (Clash.Meta)</td>
+            <td>开源维护活跃，支持系统代理与虚拟网卡 TUN 模式</td>
+          </tr>
+          <tr>
+            <td><strong>macOS</strong></td>
+            <td>Clash Verge Rev / Stash / Surge</td>
+            <td>Mihomo / 自研内核</td>
+            <td>原生支持 Apple Silicon，适配 macOS 增强模式</td>
+          </tr>
+          <tr>
+            <td><strong>iOS / iPadOS</strong></td>
+            <td>Shadowrocket / Stash / sing-box</td>
+            <td>Xray / Mihomo / sing-box</td>
+            <td>需海外区 Apple ID 下载，支持按需连接与省电分流</td>
+          </tr>
+          <tr>
+            <td><strong>Android</strong></td>
+            <td>Clash Meta for Android / v2rayNG</td>
+            <td>Mihomo / Xray</td>
+            <td>支持分应用代理（Per-App VPN），兼容主流订阅格式</td>
+          </tr>
+          <tr>
+            <td><strong>路由器</strong></td>
+            <td>OpenClash / HomeProxy / ShellCrash</td>
+            <td>Mihomo / sing-box</td>
+            <td>适合全屋设备与智能电视统一分流</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>全部客户端实战教程（{articles.length} 篇）</h2>
+    <div class="grid-3">
+      {articles.map((a) => (
+        <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+          <span class="badge badge-violet">{a.data.categoryLabel}</span>
+          <h3 style="margin-top: 10px; font-size: 1.06rem;">{a.data.title}</h3>
+          <p style="margin: 0; font-size: 0.88rem;">{a.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,30 @@
+{
+  "name": "jiasuqipaihang-blog",
+  "type": "module",
+  "version": "1.3.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build:preview": "node scripts/build.mjs preview",
+    "build": "node scripts/build.mjs prod",
+    "build:prod": "node scripts/build.mjs prod",
+    "preview": "astro preview",
+    "preview:prod": "node scripts/serve-prod.mjs",
+    "check": "astro check",
+    "audit:all": "node scripts/audit-all.mjs",
+    "audit:browser": "node scripts/audit-browser.mjs",
+    "package": "node scripts/package-release.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.2.5",
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.3.1",
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "playwright-core": "^1.51.1",
+    "typescript": "^5.8.3"
+  }
+}

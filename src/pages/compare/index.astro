@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS } from '../../data/brands';
+import { calculatePlanMetrics } from '../../lib/pricing';
+import { AFFILIATE_REL } from '../../lib/site';
+
+const compareData = BRANDS.map((b) => {
+  const p = b.plans[0];
+  const m = calculatePlanMetrics(p);
+  return {
+    slug: b.slug,
+    rank: b.rank,
+    name: b.name,
+    affiliateUrl: b.affiliateUrl,
+    foundedYear: b.foundedYear ?? '以官网为准',
+    entryPriceDisplay: b.entryPriceDisplay,
+    primaryPlanName: p.name,
+    trafficDisplay: m.trafficDisplay,
+    pricePerGbDisplay: m.pricePerGbDisplay,
+    cycleLabel: m.cycleLabel,
+    lineType: b.lineType,
+    protocols: b.protocols.join(' / '),
+    deviceLimit: b.deviceLimit,
+    couponCode: b.couponCode ?? '无',
+    hasYearly: b.hasYearly ? '支持' : '未提供',
+    hasOnetime: b.hasOnetime ? '支持' : '未提供',
+    planCount: b.plans.length,
+    scenarios: b.scenarios.join('、'),
+    verifiedDate: b.verifiedDate,
+  };
+});
+---
+
+<BaseLayout
+  title="加速器多品牌并排比较器｜最多 4 家品牌套餐、单价与线路实时对比"
+  description="选择最多 4 家已核验网络加速器或机场品牌，实时并排对比起步价格、月度流量、每 GB 成本、线路架构、计费周期与专属优惠码。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌对比' }]} />
+    <div class="eyebrow">TOOL 02 // SIDE-BY-SIDE COMPARATOR</div>
+    <h1>多品牌并排比较器（最多 4 家）</h1>
+    <p style="max-width: 72ch;">
+      从 30 家品牌数据库中任选 2–4 家进行横向参数对照，所有价格、流量、每 GB 单价与官网入口均直接读取统一数据源。
+    </p>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="grid-4" id="compareSelectors">
+        {[0, 1, 2, 3].map((slot) => (
+          <div>
+            <label for={`cmpSlot${slot}`} class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">
+              对比席位 #{slot + 1}
+            </label>
+            <select id={`cmpSlot${slot}`} class="select" data-slot={slot}>
+              <option value="">-- 不选 --</option>
+              {BRANDS.map((b) => (
+                <option value={b.slug} selected={(slot === 0 && b.slug === 'kuaili') || (slot === 1 && b.slug === 'jilianyun') || (slot === 2 && b.slug === 'guangnianti') || (slot === 3 && b.slug === 'guangsuyun')}>
+                  #{String(b.rank).padStart(2, '0')} {b.name} ({b.entryPriceDisplay})
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="table-wrap" id="compareTableWrap">
+      <table class="data-table" id="compareTable">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th>快狸</th>
+            <th>极连云</th>
+            <th>光年梯</th>
+            <th>光速云</th>
+          </tr>
+        </thead>
+        <tbody id="compareBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ compareData, AFFILIATE_REL }}>
+    (() => {
+      const selects = Array.from(document.querySelectorAll('#compareSelectors select'));
+      const table = document.getElementById('compareTable');
+      if (!table || selects.length === 0) return;
+
+      const bySlug = Object.fromEntries(compareData.map((b) => [b.slug, b]));
+      const esc = (s) =>
+        String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+      // Sync from ?brands=a,b,c
+      const params = new URLSearchParams(window.location.search);
+      const qBrands = (params.get('brands') || '')
+        .split(',')
+        .map((x) => x.trim())
+        .filter((x) => Boolean(bySlug[x]));
+
+      if (qBrands.length > 0) {
+        const defaults = ['kuaili', 'jilianyun', 'guangnianti', 'guangsuyun'];
+        const merged = [...new Set([...qBrands, ...defaults])].slice(0, 4);
+        selects.forEach((sel, i) => {
+          sel.value = merged[i] || '';
+        });
+      }
+
+      const rows = [
+        ['综合推荐顺位', (b) => `#${String(b.rank).padStart(2, '0')}`],
+        ['核验起步价', (b) => b.entryPriceDisplay],
+        ['主打入门套餐', (b) => b.primaryPlanName],
+        ['核验流量', (b) => b.trafficDisplay],
+        ['每 GB 成本', (b) => b.pricePerGbDisplay],
+        ['默认计费周期', (b) => b.cycleLabel],
+        ['支持年付', (b) => b.hasYearly],
+        ['支持不限时包', (b) => b.hasOnetime],
+        ['线路类型', (b) => b.lineType],
+        ['协议支持', (b) => b.protocols],
+        ['设备限制', (b) => b.deviceLimit],
+        ['专属优惠码', (b) => b.couponCode],
+        ['运营年份', (b) => b.foundedYear],
+        ['适用场景', (b) => b.scenarios],
+        ['已录入套餐数', (b) => `${b.planCount} 款`],
+        ['最后核验日期', (b) => b.verifiedDate],
+      ];
+
+      const render = () => {
+        const chosen = selects
+          .map((s) => bySlug[s.value])
+          .filter(Boolean);
+
+        if (chosen.length === 0) {
+          table.innerHTML = '<tbody><tr><td style="padding:20px;">请至少选择一个品牌进行对比。</td></tr></tbody>';
+          return;
+        }
+
+        const thead = `<thead><tr><th style="width:150px;">对比维度</th>${chosen
+          .map(
+            (b) =>
+              `<th><a href="/brands/${esc(b.slug)}/" style="color:var(--text-primary);font-size:1rem;">${esc(b.name)}</a></th>`,
+          )
+          .join('')}</tr></thead>`;
+
+        const tbodyRows = rows
+          .map(
+            ([label, fn]) =>
+              `<tr><td style="color:var(--text-muted);font-weight:600;">${label}</td>${chosen
+                .map((b) => `<td class="${label.includes('价') || label.includes('成本') || label.includes('优惠码') ? 'mono' : ''}">${esc(fn(b))}</td>`)
+                .join('')}</tr>`,
+          )
+          .join('');
+
+        const ctaRow = `<tr><td style="color:var(--text-muted);font-weight:600;">直达入口</td>${chosen
+          .map(
+            (b) =>
+              `<td><div style="display:flex;flex-wrap:wrap;gap:8px;"><a href="${esc(b.affiliateUrl)}" target="_blank" rel="${AFFILIATE_REL}" data-affiliate-link="true" class="btn btn-primary btn-sm">官网入口 ↗</a><a href="/brands/${esc(b.slug)}/" class="btn btn-ghost btn-sm">档案</a></div></td>`,
+          )
+          .join('')}</tr>`;
+
+        table.innerHTML = `${thead}<tbody>${tbodyRows}${ctaRow}</tbody>`;
+      };
+
+      selects.forEach((s) => s.addEventListener('change', render));
+      render();
+    })();
+  </script>
+</BaseLayout>

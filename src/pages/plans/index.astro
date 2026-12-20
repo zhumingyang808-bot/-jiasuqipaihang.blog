@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { getAllFlattenedPlans } from '../../data/brands';
+import { calculatePlanMetrics, formatYuan } from '../../lib/pricing';
+
+const plans = getAllFlattenedPlans().map((p) => ({
+  ...p,
+  metrics: calculatePlanMetrics(p),
+}));
+
+const monthly = plans.filter((p) => p.cycle === 'monthly');
+const yearly = plans.filter((p) => p.cycle === 'yearly');
+const onetime = plans.filter((p) => p.cycle === 'onetime');
+const custom = plans.filter((p) => p.cycle === 'custom');
+---
+
+<BaseLayout
+  title="加速器套餐数据库｜月付、年付、不限时流量与每 GB 单价全表"
+  description="全站 30 家品牌全部公开套餐统一核算表，按月付、年付、不限时流量与定制家宽分组展示价格、流量额度、优惠码与每 GB 成本。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '套餐数据库' }]} />
+
+    <div class="eyebrow">UNIFIED PRICING LEDGER // {plans.length} PLANS</div>
+    <h1>加速器套餐数据库</h1>
+    <p style="max-width: 72ch;">
+      所有套餐严格按计费周期分组展示（月付 → 年付 → 一次性不限时 → 定制家宽），杜绝跨周期混排误导。如需模拟节点倍率与实际使用率，请使用 <a href="/tools/#cost-calculator">套餐成本计算器</a>。
+    </p>
+
+    <h2 style="margin-top: 32px;">一、月付套餐列表（{monthly.length} 项）</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>综合排名</th>
+            <th>品牌与套餐</th>
+            <th>标价 / 折后参考</th>
+            <th>月度流量</th>
+            <th>每 GB 成本</th>
+            <th>优惠码</th>
+            <th>入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {monthly.map((p) => (
+            <tr>
+              <td class="mono">#{String(p.brandRank).padStart(2, '0')}</td>
+              <td>
+                <a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 600;">{p.brandName}</a>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">{p.name}</div>
+              </td>
+              <td class="mono">
+                <strong style="color: var(--cyan-glacier);">{formatYuan(p.metrics.effectivePrice)}/月</strong>
+                {p.discountedPrice && <span style="font-size: 0.78rem; color: var(--text-muted); margin-left: 6px;">(原价 {formatYuan(p.price)})</span>}
+              </td>
+              <td class="mono">{p.metrics.trafficDisplay}</td>
+              <td class="mono">{p.metrics.pricePerGbDisplay}</td>
+              <td class="mono">{p.couponCode ?? '—'}</td>
+              <td>
+                <AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top: 44px;">二、年付套餐列表（{yearly.length} 项）</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>品牌与套餐</th>
+            <th>年付实付金额</th>
+            <th>折合月均</th>
+            <th>每月刷新流量</th>
+            <th>全年每 GB 成本</th>
+            <th>优惠码</th>
+            <th>入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {yearly.map((p) => (
+            <tr>
+              <td><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 600;">{p.brandName}</a> · {p.name}</td>
+              <td class="mono" style="color: var(--cyan-glacier);">{formatYuan(p.metrics.effectivePrice)}/年</td>
+              <td class="mono">{formatYuan(p.metrics.monthlyEquivalent ?? 0)}/月</td>
+              <td class="mono">{p.metrics.trafficDisplay}</td>
+              <td class="mono">{p.metrics.pricePerGbDisplay}</td>
+              <td class="mono">{p.couponCode ?? '—'}</td>
+              <td><AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top: 44px;">三、一次性不限时流量包（{onetime.length} 项）</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>品牌与套餐</th>
+            <th>一次性付款</th>
+            <th>总流量</th>
+            <th>每 GB 成本</th>
+            <th>线路说明</th>
+            <th>入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {onetime.map((p) => (
+            <tr>
+              <td><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 600;">{p.brandName}</a> · {p.name}</td>
+              <td class="mono" style="color: var(--cyan-glacier);">{formatYuan(p.metrics.effectivePrice)}</td>
+              <td class="mono">{p.metrics.trafficDisplay}</td>
+              <td class="mono">{p.metrics.pricePerGbDisplay}</td>
+              <td>{p.lineType}</td>
+              <td><AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {custom.length > 0 && (
+      <>
+        <h2 style="margin-top: 44px;">四、静态住宅家宽定制方案（{custom.length} 项）</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>品牌与套餐</th>
+                <th>页面标价</th>
+                <th>包含流量</th>
+                <th>核心定位</th>
+                <th>入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {custom.map((p) => (
+                <tr>
+                  <td><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 600;">{p.brandName}</a> · {p.name}</td>
+                  <td class="mono">{formatYuan(p.price)}</td>
+                  <td class="mono">{p.metrics.trafficDisplay}</td>
+                  <td>{p.positioning}（{p.discountNote}）</td>
+                  <td><AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,344 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS, getAllFlattenedPlans } from '../../data/brands';
+import { calculatePlanMetrics, formatYuan } from '../../lib/pricing';
+import { getBrandEnhancedMeta } from '../../lib/brandMeta';
+import { SITE } from '../../lib/site';
+
+const allPlans = getAllFlattenedPlans();
+
+const valueMonthlyPlans = allPlans
+  .filter((p) => p.cycle === 'monthly' && p.trafficGb && p.trafficGb > 0)
+  .map((p) => ({ ...p, metrics: calculatePlanMetrics(p) }))
+  .sort((a, b) => (a.metrics.pricePerGb ?? 999) - (b.metrics.pricePerGb ?? 999));
+
+const maxPerGb = Math.max(...valueMonthlyPlans.slice(0, 12).map((p) => p.metrics.pricePerGb ?? 0.25), 0.22);
+
+const yearlyPlans = allPlans
+  .filter((p) => p.cycle === 'yearly')
+  .map((p) => ({ ...p, metrics: calculatePlanMetrics(p) }))
+  .sort((a, b) => a.metrics.effectivePrice - b.metrics.effectivePrice);
+
+const onetimePlans = allPlans
+  .filter((p) => p.cycle === 'onetime')
+  .map((p) => ({ ...p, metrics: calculatePlanMetrics(p) }))
+  .sort((a, b) => a.metrics.effectivePrice - b.metrics.effectivePrice);
+
+const highTrafficPlans = allPlans
+  .filter((p) => p.trafficGb !== null && p.trafficGb >= 150)
+  .map((p) => ({ ...p, metrics: calculatePlanMetrics(p) }))
+  .sort((a, b) => (b.trafficGb ?? 0) - (a.trafficGb ?? 0));
+
+const aiStreamingBrands = BRANDS.filter(
+  (b) => b.isStabilityFocus || b.scenarios.some((s) => s.includes('流媒体') || s.includes('AI') || s.includes('影音')),
+);
+
+const beginnerBrands = BRANDS.filter((b) => b.isBeginnerFriendly);
+
+const budgetBands = [
+  { label: '18 元/月以内（极限性价比）', items: BRANDS.filter((b) => b.entryMonthlyPrice !== null && b.entryMonthlyPrice <= 18) },
+  { label: '18–20 元/月（主流甜点区）', items: BRANDS.filter((b) => b.entryMonthlyPrice !== null && b.entryMonthlyPrice > 18 && b.entryMonthlyPrice <= 20) },
+  { label: '20–25 元/月（进阶大流量/专线）', items: BRANDS.filter((b) => b.entryMonthlyPrice !== null && b.entryMonthlyPrice > 20 && b.entryMonthlyPrice <= 25) },
+  { label: '25–30 元/月及以上（中端定位）', items: BRANDS.filter((b) => b.entryMonthlyPrice !== null && b.entryMonthlyPrice > 25) },
+];
+
+const rankingLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 网络加速器年度综合排行榜（30 家完整榜单）',
+  numberOfItems: BRANDS.length,
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE.domain}/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 加速器排行榜｜年度综合、性价比、月付、年付与不限时 8 大榜单"
+  description="2027 网络加速器分类排行榜，涵盖综合推荐 30 强、每 GB 单价对比、低预算月付、年付省钱、不限时流量、大流量、AI/流媒体与新手推荐 8 大维度。"
+  jsonLd={rankingLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '2027 加速器排行榜' }]} />
+
+    <div class="eyebrow">8 大分类维度 · 资料更新 {SITE.verifiedDate}</div>
+    <h1>2027 加速器排行榜</h1>
+    <p style="max-width: 74ch; font-size: 1.02rem;">
+      本站提供 8 套独立维度的分类排行榜：<strong>综合推荐榜</strong>按编辑综合推荐顺序排列（前六固定为快狸、极连云、光年梯、大佬云、光速云、暮光加速）；<strong>性价比、月付、年付及不限时榜单</strong>严格依据公开价格与流量按统一公式排序，编辑推荐与单价核算清晰区分。
+    </p>
+
+    <div class="tabs" role="tablist" aria-label="排行榜细分维度">
+      <a class="tab-btn active" href="#annual">1. 综合推荐 (30)</a>
+      <a class="tab-btn" href="#value">2. 性价比单价榜</a>
+      <a class="tab-btn" href="#monthly">3. 低预算与月付</a>
+      <a class="tab-btn" href="#yearly">4. 年付省钱榜</a>
+      <a class="tab-btn" href="#onetime">5. 不限时流量榜</a>
+      <a class="tab-btn" href="#hightraffic">6. 大流量精选</a>
+      <a class="tab-btn" href="#stability">7. AI/流媒体与稳定性</a>
+      <a class="tab-btn" href="#beginner">8. 新手选购榜</a>
+    </div>
+
+    <div class="card" style="margin-bottom: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; background: rgba(17,19,27,0.88);">
+      <div><span class="mono" style="font-size: 0.72rem; color: var(--cyan-glacier);">评选口径</span><div style="font-size: 0.88rem; color: var(--text-primary); margin-top: 3px;">编辑综合推荐与纯公式单价核算严格分层</div></div>
+      <div><span class="mono" style="font-size: 0.72rem; color: var(--cyan-glacier);">适用人群</span><div style="font-size: 0.88rem; color: var(--text-primary); margin-top: 3px;">跨境办公、AI 工具、国际流媒体与开发者</div></div>
+      <div><span class="mono" style="font-size: 0.72rem; color: var(--violet-iridescent);">不适合人群</span><div style="font-size: 0.88rem; color: var(--text-primary); margin-top: 3px;">仅需国内网游低延迟优化的游戏加速器玩家</div></div>
+      <div><span class="mono" style="font-size: 0.72rem; color: var(--cyan-glacier);">核验时间</span><div class="mono" style="font-size: 0.88rem; color: var(--text-primary); margin-top: 3px;">{SITE.verifiedDate}（30 家品牌全量对账）</div></div>
+    </div>
+
+    <!-- 1. Annual Comprehensive Ranking -->
+    <section id="annual" style="margin-top: 32px;">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">综合推荐 · 30 家品牌</div>
+          <h2>1. 综合推荐排行榜（全部 30 家品牌）</h2>
+          <p style="margin: 0;">前六名保持固定编辑推荐顺序，其余 24 家按既定顺序完整展示套餐价格、流量与线路信息。</p>
+        </div>
+        <a class="btn btn-metal btn-sm" href="/compare/">打开多品牌对比器</a>
+      </div>
+
+      <div style="display: grid; gap: 16px;">
+        {BRANDS.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </section>
+
+    <!-- 2. High Value Per-GB Visual Bar Ledger -->
+    <section id="value" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 02 // PER-GB EFFICIENCY BAR LEDGER</div>
+      <h2>2. 高性价比排行榜（每 GB 真实单价对比条）</h2>
+      <p>仅纳入明确公开月度流量的月付套餐，按 <code>实付月费 ÷ 月度流量</code> 升序排列，条形越短代表每 GB 成本越低。</p>
+      <div class="card" style="display: grid; gap: 14px;">
+        {valueMonthlyPlans.slice(0, 12).map((p, i) => {
+          const pct = Math.max(18, Math.min(100, Math.round(((p.metrics.pricePerGb ?? 0.2) / maxPerGb) * 100)));
+          return (
+            <div style="display: grid; grid-template-columns: 44px minmax(140px, 210px) 1fr 120px 105px; gap: 12px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid rgba(201,205,215,0.08);" class="value-bar-row">
+              <span class="mono" style="color: var(--cyan-glacier); font-weight: 700;">#{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 650;">{p.brandName}</a>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">{formatYuan(p.metrics.effectivePrice)}/月 · {p.trafficGb}GB</div>
+              </div>
+              <div style="height: 10px; border-radius: 999px; background: rgba(201,205,215,0.1); overflow: hidden;">
+                <div style={`width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6DE5E0, #7654FF);`}></div>
+              </div>
+              <span class="mono" style="font-weight: 700; color: var(--text-primary); text-align: right;">{p.metrics.pricePerGbDisplay}</span>
+              <AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 3. Monthly Plans Spec Table -->
+    <section id="monthly" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 03 // MONTHLY SUBSCRIPTIONS MATRIX</div>
+      <h2>3. 月付套餐排行榜（按起步月费从低到高）</h2>
+      <p>适合希望低试错成本测试本地运营商与晚高峰体验的用户。</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>品牌与套餐</th>
+              <th>起步月费</th>
+              <th>月度流量</th>
+              <th>每 GB 成本</th>
+              <th>优惠码</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...valueMonthlyPlans].sort((a, b) => a.metrics.effectivePrice - b.metrics.effectivePrice).slice(0, 14).map((p, i) => (
+              <tr>
+                <td class="mono">#{String(i + 1).padStart(2, '0')}</td>
+                <td><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 600;">{p.brandName}</a> · {p.name}</td>
+                <td class="mono" style="color: var(--cyan-glacier); font-weight: 700;">{formatYuan(p.metrics.effectivePrice)}/月</td>
+                <td class="mono">{p.trafficGb}GB</td>
+                <td class="mono">{p.metrics.pricePerGbDisplay}</td>
+                <td class="mono">{p.couponCode ?? '—'}</td>
+                <td><AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-metal btn-sm">前往官网 ↗</AffiliateLink></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Yearly Plans Twin Feature Cards -->
+    <section id="yearly" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 04 // ANNUAL SAVINGS DECK</div>
+      <h2>4. 年付套餐排行榜（真实年付 vs 折合月均）</h2>
+      <p>面向长期轻量在线用户，将年付一次性支出与月均成本同屏展示。</p>
+      <div class="grid-2">
+        {yearlyPlans.map((p, i) => (
+          <div class="card" style="background: linear-gradient(150deg, rgba(109, 229, 224, 0.08), rgba(17, 19, 27, 0.95)); border-color: rgba(109, 229, 224, 0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span class="badge badge-cyan mono">年付优选 #{i + 1}</span>
+              <span class="mono" style="font-size: 1.05rem; color: var(--cyan-glacier); font-weight: 700;">折合 {formatYuan(p.metrics.monthlyEquivalent ?? 0)}/月</span>
+            </div>
+            <h3><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary);">{p.brandName} · {p.name}</a></h3>
+            <div class="rank-metrics" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 14px 0;">
+              <div class="metric-item"><span>实付年费</span><strong>{formatYuan(p.metrics.effectivePrice)}/年</strong></div>
+              <div class="metric-item"><span>每月刷新</span><strong>{p.trafficGb}GB</strong></div>
+              <div class="metric-item"><span>全年单价</span><strong>{p.metrics.pricePerGbDisplay}</strong></div>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">前往官网入口 ↗</AffiliateLink>
+              <a class="btn btn-ghost btn-sm" href={`/brands/${p.brandSlug}/`}>查看完整档案</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 5. One-Time Reserve Vault Cards -->
+    <section id="onetime" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 05 // PERMANENT TRAFFIC VAULT</div>
+      <h2>5. 不限时流量套餐排行榜（一次购入 · 长期备用）</h2>
+      <p>无需担心月底清零，适合低频检索、多地差旅或主力订阅之外的冗余备线。</p>
+      <div class="grid-3">
+        {onetimePlans.map((p, i) => (
+          <div class="card" style="border-color: rgba(167, 139, 250, 0.3); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                <span class="badge badge-violet mono">VAULT #{i + 1}</span>
+                <span class="mono" style="color: var(--cyan-glacier); font-weight: 700;">{formatYuan(p.metrics.effectivePrice)}</span>
+              </div>
+              <h3 style="font-size: 1.12rem;"><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary);">{p.brandName} · {p.name}</a></h3>
+              <p class="mono" style="font-size: 0.84rem; margin-bottom: 6px; color: var(--titanium);">总量：{p.metrics.trafficDisplay} · 单价：{p.metrics.pricePerGbDisplay}</p>
+              <p style="font-size: 0.84rem; margin: 0;">线路：{p.lineType}</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网入口 ↗</AffiliateLink>
+              <a class="btn btn-ghost btn-sm" href={`/brands/${p.brandSlug}/`}>档案</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 6. High Traffic Plans -->
+    <section id="hightraffic" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 06 // HIGH-TRAFFIC PLANS (≥150GB)</div>
+      <h2>6. 大流量套餐精选榜（≥ 150GB 宽裕配额）</h2>
+      <p><strong>评选标准：</strong>单周期或一次性流量 ≥ 150GB，优先标注 1 倍倍率；<strong>适合</strong>高清 4K 影音、频繁拉取大型镜像及多设备共享家庭；<strong>不适合</strong>月耗低于 50GB 的轻量用户。</p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌与套餐</th>
+              <th>周期</th>
+              <th>流量额度</th>
+              <th>实付参考价</th>
+              <th>每 GB 成本</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {highTrafficPlans.slice(0, 12).map((p) => (
+              <tr>
+                <td><a href={`/brands/${p.brandSlug}/`} style="color: var(--text-primary); font-weight: 600;">{p.brandName}</a> · {p.name}</td>
+                <td><span class="badge">{p.metrics.cycleLabel}</span></td>
+                <td class="mono" style="color: var(--cyan-glacier); font-weight: 700;">{p.metrics.trafficDisplay}</td>
+                <td class="mono">{formatYuan(p.metrics.effectivePrice)}</td>
+                <td class="mono">{p.metrics.pricePerGbDisplay}</td>
+                <td><AffiliateLink href={p.affiliateUrl} brandName={p.brandName} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. AI, Streaming & Stability Architecture Dossiers -->
+    <section id="stability" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 07 // AI, STREAMING & STABILITY DOSSIERS</div>
+      <h2>7. AI 工具、流媒体与稳定性架构专题</h2>
+      <p><strong>评选标准：</strong>明确标注 IEPL/IPLC 专线、企业级内网专线、独立静态家宽或老牌多地区解锁梯队；<strong>适合</strong>高频使用 ChatGPT/Gemini、Netflix/Disney+ 或晚高峰跨境办公用户。</p>
+      <div class="grid-3">
+        {aiStreamingBrands.slice(0, 9).map((b) => {
+          const m = getBrandEnhancedMeta(b);
+          return (
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <BrandIcon brand={b} size={40} />
+                <div>
+                  <h3 style="margin: 0; font-size: 1.1rem;"><a href={`/brands/${b.slug}/`} style="color: var(--text-primary);">{b.name}</a></h3>
+                  <span style="font-size: 0.78rem; color: var(--cyan-glacier);">{m.category}</span>
+                </div>
+              </div>
+              <p style="font-size: 0.86rem; margin-bottom: 8px;">线路：{b.lineType}</p>
+              <p class="mono" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">起步：{b.entryPriceDisplay}{b.foundedYear ? ` · ${b.foundedYear}` : ''}</p>
+              <div style="display: flex; gap: 8px;">
+                <AffiliateLink href={b.affiliateUrl} brandName={b.name} class="btn btn-primary btn-sm">官网 ↗</AffiliateLink>
+                <a class="btn btn-ghost btn-sm" href={`/brands/${b.slug}/`}>详情</a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 7. Four Budget Bands -->
+    <section id="budget" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 07 // FOUR-TIER BUDGET MATRIX</div>
+      <h2>7. 不同预算选购榜单（四档预算带）</h2>
+      <div class="grid-2">
+        {budgetBands.map((band) => (
+          <div class="card">
+            <h3 style="font-size: 1.1rem;">{band.label}（{band.items.length} 家）</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+              {band.items.map((b) => (
+                <a href={`/brands/${b.slug}/`} class="badge badge-cyan">{b.name} · {b.entryPriceDisplay}</a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 8. Beginner Onboarding Strip -->
+    <section id="beginner" style="margin-top: 68px;">
+      <div class="eyebrow">BOARD 08 // BEGINNER ONBOARDING PICKS</div>
+      <h2>8. 适合新手的加速器榜单</h2>
+      <p>挑选入门门槛清晰、支持主流跨平台客户端或自带独立客户端的服务，搭配 <a href="/clients/">客户端教程中心</a> 十分钟即可完成首次连接。</p>
+      <div class="grid-3">
+        {beginnerBrands.slice(0, 9).map((b) => (
+          <div class="card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+              <BrandIcon brand={b} size={38} />
+              <div>
+                <h3 style="margin: 0; font-size: 1.08rem;"><a href={`/brands/${b.slug}/`} style="color: var(--text-primary);">{b.name}</a></h3>
+                <span class="mono" style="font-size: 0.78rem; color: var(--cyan-glacier);">{b.entryPriceDisplay}</span>
+              </div>
+            </div>
+            <p style="font-size: 0.86rem;">{b.summary}</p>
+            <div style="display: flex; gap: 8px;">
+              <AffiliateLink href={b.affiliateUrl} brandName={b.name} class="btn btn-primary btn-sm">前往官网 ↗</AffiliateLink>
+              <a class="btn btn-ghost btn-sm" href={`/brands/${b.slug}/`}>品牌档案</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <style>
+    @media (max-width: 820px) {
+      .value-bar-row {
+        grid-template-columns: 38px 1fr auto !important;
+      }
+      .value-bar-row > div:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</BaseLayout>

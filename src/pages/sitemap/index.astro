@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS } from '../../data/brands';
+
+const articles = await getCollection('articles');
+
+const corePages = [
+  { href: '/', label: '首页' },
+  { href: '/ranking/', label: '2027 加速器排行榜' },
+  { href: '/recommend/', label: '加速器推荐' },
+  { href: '/airport/', label: '机场推荐' },
+  { href: '/tizi/', label: '梯子推荐' },
+  { href: '/vpn/', label: 'VPN 推荐' },
+  { href: '/fanqiang/', label: '翻墙指南' },
+  { href: '/clients/', label: '客户端教程' },
+  { href: '/technology/', label: '网络技术' },
+  { href: '/brands/', label: '30 家品牌大全' },
+  { href: '/plans/', label: '全站套餐数据库' },
+  { href: '/compare/', label: '多品牌对比器' },
+  { href: '/tools/', label: '选购工具中心' },
+  { href: '/reports/', label: '深度研究' },
+  { href: '/articles/', label: '最新文章归档' },
+  { href: '/about/', label: '关于我们' },
+  { href: '/editorial-policy/', label: '编辑政策' },
+  { href: '/data-sources/', label: '数据来源' },
+  { href: '/corrections/', label: '信息纠错' },
+  { href: '/privacy/', label: '隐私政策' },
+  { href: '/terms/', label: '使用条款' },
+];
+---
+
+<BaseLayout
+  title="HTML 网站地图｜加速器排行榜全站页面索引"
+  description="加速器排行榜全站可索引页面完整目录，涵盖核心栏目、30 家独立品牌档案与 30 篇原创评测与技术文章。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '网站地图' }]} />
+    <div class="eyebrow">HTML SITEMAP // COMPLETE SITE INDEX</div>
+    <h1>全站页面地图</h1>
+
+    <div class="grid-3" style="margin-top: 24px;">
+      <div class="card">
+        <h2>核心栏目与政策（{corePages.length}）</h2>
+        <ul class="footer-links">
+          {corePages.map((p) => (
+            <li><a href={p.href}>{p.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>30 家独立品牌档案</h2>
+        <ul class="footer-links">
+          {BRANDS.map((b) => (
+            <li><a href={`/brands/${b.slug}/`}>#{String(b.rank).padStart(2, '0')} {b.name}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>原创深度文章（{articles.length}）</h2>
+        <ul class="footer-links">
+          {articles.map((a) => (
+            <li><a href={`/articles/${a.id}/`}>{a.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

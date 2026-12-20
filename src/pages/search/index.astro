@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="站内全文搜索｜加速器排行榜"
+  description="使用 Pagefind 极速中文全文索引检索加速器排行榜的品牌档案、套餐价格、优惠码、客户端教程与故障排查指南。"
+  noindex={true}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '站内搜索' }]} />
+    <div class="eyebrow">PAGEFIND FULL-TEXT SEARCH</div>
+    <h1>站内搜索</h1>
+    <p>输入中文品牌名（如“快狸”“极连云”）、客户端名（如“Mihomo”“Shadowrocket”）或故障关键词（如“DNS”“403”）立即检索。</p>
+
+    <div class="card" style="margin-top: 20px;">
+      <div id="search"></div>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <style>
+    :root {
+      --pagefind-ui-scale: 1;
+      --pagefind-ui-primary: #6de5e0;
+      --pagefind-ui-text: #f5f5f7;
+      --pagefind-ui-background: #08090d;
+      --pagefind-ui-border: rgba(201, 205, 215, 0.24);
+      --pagefind-ui-tag: #171923;
+      --pagefind-ui-border-radius: 10px;
+      --pagefind-ui-font: inherit;
+    }
+  </style>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof PagefindUI === 'undefined') {
+        const el = document.getElementById('search');
+        if (el) el.innerHTML = '<p>搜索索引将在生产构建后自动生成。</p>';
+        return;
+      }
+      const ui = new PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: '搜索品牌、套餐、客户端教程或报错词...',
+          zero_results: '未找到与“[SEARCH_TERM]”匹配的页面，建议缩短关键词或浏览品牌大全。',
+          clear_search: '清空',
+          load_more: '加载更多结果',
+        },
+      });
+      const q = new URLSearchParams(window.location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    });
+  </script>
+</BaseLayout>

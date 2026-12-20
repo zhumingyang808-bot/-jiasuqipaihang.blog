@@ -1,0 +1,220 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NexusHero from '../components/NexusHero.astro';
+import BrandCard from '../components/BrandCard.astro';
+import { BRANDS, getTopBrands } from '../data/brands';
+import { SITE } from '../lib/site';
+
+const topBrands = getTopBrands(6);
+const articles = (await getCollection('articles')).sort((a, b) =>
+  b.data.publishDate.localeCompare(a.data.publishDate),
+);
+const leadArticle = articles[0];
+const subArticles = articles.slice(1, 5);
+
+const homeItemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 翻墙加速器排行榜推荐前六',
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  numberOfItems: topBrands.length,
+  itemListElement: topBrands.map((b, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: b.name,
+    url: `${SITE.domain}/brands/${b.slug}/`,
+  })),
+};
+
+const hubs = [
+  { href: '/recommend/', tag: '加速器推荐', title: '加速器综合选购指南', desc: '按预算带、月度流量与使用场景对比主流网络加速器，快速锁定合适方案。' },
+  { href: '/airport/', tag: '机场推荐', title: '机场排行榜与专线解析', desc: '拆解 IEPL/IPLC 专线、三网优化、节点倍率与多地区订阅套餐差异。' },
+  { href: '/tizi/', tag: '梯子推荐', title: '稳定梯子与多端搭配', desc: '覆盖 Windows、macOS、iOS 与 Android 终端梯子方案与新手避坑清单。' },
+  { href: '/vpn/', tag: 'VPN 推荐', title: 'VPN 对比与协议解析', desc: '客观对比传统 VPN 与现代代理订阅在协议加密、分流与隐私上的差异。' },
+  { href: '/fanqiang/', tag: '科学上网', title: '翻墙教程与安全指南', desc: '面向新手的四步上手流程、订阅导入方法、账号隔离与安全自查清单。' },
+  { href: '/clients/', tag: '客户端教程', title: '全平台客户端配置中心', desc: '涵盖 Clash Verge Rev、Mihomo、Shadowrocket、sing-box 与路由器教程。' },
+];
+
+const tools = [
+  { href: '/tools/#smart-filter', name: '套餐条件筛选器', desc: '按预算、流量、计费周期与线路条件实时过滤 30 家品牌。' },
+  { href: '/compare/', name: '多品牌并排比较器', desc: '最多同时选择 4 家品牌并排核对价格、流量、周期与优惠码。' },
+  { href: '/tools/#cost-calculator', name: '套餐成本计算器', desc: '统一核算月付、年付折合月均与一次性流量包的真实每 GB 单价。' },
+  { href: '/brands/', name: '30 家品牌大全', desc: '完整收录 30 家品牌档案，支持排序、优惠码速查与直达官网。' },
+  { href: '/tools/#topology-map', name: '线路与协议知识图谱', desc: '交互查看专线类型、加密协议、DNS 分流与推荐客户端的对应关系。' },
+  { href: '/tools/#troubleshooter', name: '网络故障排查中心', desc: '按设备系统、客户端和报错现象逐步定位订阅更新与连接故障。' },
+];
+---
+
+<BaseLayout
+  title="翻墙加速器排行榜｜机场推荐、梯子推荐与VPN对比 - 加速器排行榜"
+  description="收录30家网络加速服务品牌，对比套餐价格、流量额度、专线线路与设备支持，提供翻墙加速器推荐、机场排行榜、梯子选购及VPN使用指南。"
+  jsonLd={homeItemListLd}
+>
+  <NexusHero />
+
+  <!-- Top 6 Editorial Ranking -->
+  <section class="section" id="top-ranking">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">编辑综合推荐 · 资料更新 {SITE.verifiedDate}</div>
+          <h2>2027 加速器推荐榜单 · 前瞻</h2>
+          <p style="margin: 0;">
+            前六名按编辑综合推荐顺序排列，套餐价格、流量额度、优惠码与官网入口统一读取自品牌数据库。
+          </p>
+        </div>
+        <a class="btn btn-metal" href="/ranking/">查看 8 大分类排行榜 →</a>
+      </div>
+
+      <div style="display: grid; gap: 14px;">
+        {topBrands.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Topic Hubs -->
+  <section class="section" style="background: rgba(17, 19, 27, 0.52); border-top: 1px solid var(--titanium-dim); border-bottom: 1px solid var(--titanium-dim);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">核心栏目导览</div>
+          <h2>加速器、机场、梯子与 VPN 选购专题</h2>
+          <p style="margin: 0;">每个栏目聚焦独立选购问题，明确区分跨境网络代理加速服务与国内游戏加速器。</p>
+        </div>
+        <a class="btn btn-ghost" href="/technology/">查看网络技术专栏 →</a>
+      </div>
+
+      <div class="grid-3">
+        {hubs.map((hub) => (
+          <a href={hub.href} class="card card-hover" style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+            <div>
+              <span class="badge badge-cyan">{hub.tag}</span>
+              <h3 style="margin-top: 10px;">{hub.title}</h3>
+              <p style="margin: 0; font-size: 0.92rem;">{hub.desc}</p>
+            </div>
+            <span class="mono" style="font-size: 0.82rem; color: var(--titanium);">进入专题 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Six Interactive Tools -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">实用选购工具</div>
+          <h2>六款交互式筛选、对比与排障工具</h2>
+          <p style="margin: 0;">全部工具直接调用 30 家品牌统一数据，基于公开套餐与透明公式实时计算。</p>
+        </div>
+        <a class="btn btn-primary" href="/tools/">打开全部工具 →</a>
+      </div>
+
+      <div class="grid-3">
+        {tools.map((tool, i) => (
+          <a href={tool.href} class="card card-hover" style="display: block;">
+            <span class="badge badge-cyan mono">0{i + 1}</span>
+            <h3 style="margin-top: 10px;">{tool.name}</h3>
+            <p style="margin: 0; font-size: 0.9rem;">{tool.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Magazine Featured Articles Section -->
+  <section class="section" style="background: rgba(17, 19, 27, 0.48); border-top: 1px solid var(--titanium-dim);">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">深度评测与教程 · 共 {articles.length} 篇</div>
+          <h2>最新评测与客户端使用教程</h2>
+          <p style="margin: 0;">从套餐选择、线路区别到客户端使用，帮你解决网络加速过程中遇到的实际问题。</p>
+        </div>
+        <a class="btn btn-metal" href="/articles/">查看全部 {articles.length} 篇文章 →</a>
+      </div>
+
+      {leadArticle && (
+        <div class="home-mag-grid">
+          <a href={`/articles/${leadArticle.id}/`} class="card card-hover home-mag-lead">
+            <div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+                <span class="badge badge-cyan">重点精选</span>
+                <span class="badge badge-violet">{leadArticle.data.categoryLabel}</span>
+                <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">{leadArticle.data.updatedDate}</span>
+              </div>
+              <h3 style="font-size: clamp(1.25rem, 2.2vw, 1.55rem); margin-bottom: 12px;">{leadArticle.data.title}</h3>
+              <p class="line-clamp-3" style="font-size: 0.95rem;">{leadArticle.data.description}</p>
+            </div>
+            <span class="mono" style="font-size: 0.85rem; color: var(--cyan-glacier);">阅读完整指南 →</span>
+          </a>
+
+          <div class="grid-2" style="gap: 14px;">
+            {subArticles.map((article) => (
+              <a href={`/articles/${article.id}/`} class="card card-hover" style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 18px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+                    <span class="badge">{article.data.categoryLabel}</span>
+                    <span class="mono" style="font-size: 0.75rem; color: var(--text-muted);">{article.data.updatedDate}</span>
+                  </div>
+                  <h3 style="font-size: 1.02rem; margin-bottom: 6px;">{article.data.title}</h3>
+                  <p class="line-clamp-2" style="margin: 0; font-size: 0.85rem;">{article.data.description}</p>
+                </div>
+                <span class="mono" style="font-size: 0.8rem; color: var(--titanium);">查看全文 →</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Compact Quick Matrix of All 30 Brands -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <div class="eyebrow">30 家品牌索引</div>
+          <h2>全站收录品牌速览</h2>
+          <p style="margin: 0;">点击任意品牌直达独立档案页，查看完整套餐明细、优惠码与每 GB 成本。</p>
+        </div>
+        <a class="btn btn-ghost" href="/plans/">查看全站套餐价格表 →</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 9px;">
+        {BRANDS.map((b) => (
+          <a href={`/brands/${b.slug}/`} class="badge" style="padding: 7px 13px; font-size: 0.85rem;">
+            <span class="mono" style="color: var(--cyan-glacier);">#{String(b.rank).padStart(2, '0')}</span>
+            <span style="color: var(--text-primary);">{b.name}</span>
+            <span class="mono" style="color: var(--text-muted);">{b.entryPriceDisplay}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-mag-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+  .home-mag-lead {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    background: linear-gradient(155deg, rgba(109, 229, 224, 0.08), rgba(23, 25, 35, 0.94));
+    border-color: rgba(109, 229, 224, 0.3);
+  }
+  @media (max-width: 960px) {
+    .home-mag-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

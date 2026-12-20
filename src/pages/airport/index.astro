@@ -1,0 +1,123 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { BRANDS } from '../../data/brands';
+import { calculatePlanMetrics, formatYuan } from '../../lib/pricing';
+
+const lineBrands = BRANDS.filter((b) =>
+  b.lineType.includes('专线') || b.lineType.includes('三网') || b.isTop6,
+);
+const articles = (await getCollection('articles')).filter((a) =>
+  ['technology', 'reports'].includes(a.data.category),
+);
+const airportFaq = [
+  {
+    q: 'IEPL 专线机场、IPLC 专线与普通中转机场有什么区别？',
+    a: 'IEPL 与 IPLC 通过内网点对点跨境专线传输，避开晚高峰公网国际出口拥塞与运营商 QoS；普通中转通过国内多线 BGP 入口转发，成本更低、性价比高，但晚高峰受公网出口波动影响相对更大。',
+  },
+  {
+    q: '挑选便宜机场或稳定机场时，为什么要核对节点倍率？',
+    a: '部分服务商在热门地区或专线节点设置 1.5x–3x 流量倍率，会导致 100GB 标称流量实际仅够 33GB–66GB 使用。全节点 1 倍倍率（如快狸全系）能保证标称流量即实际可用流量。',
+  },
+  {
+    q: '机场套餐里的不限时一次性流量包适合哪类用户？',
+    a: '适合每月消耗低于 30GB 的低频检索用户，或作为主力月付之外的第二备用订阅（如快狸狸王 100G/300G、光速云 247GB、U1S1 288GB 或极连云 600GB）。',
+  },
+];
+
+const airportLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: airportFaq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 机场推荐与机场排行榜｜便宜稳定机场评测、套餐与 IEPL 专线解析"
+  description="2027 机场推荐支柱页：对比 IEPL/IPLC 专线机场与高性价比中转机场，拆解机场套餐、节点倍率、三网优化与每 GB 成本，附 30 家品牌数据库入口。"
+  jsonLd={airportLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '机场推荐' }]} />
+    <div class="eyebrow">PILLAR 02 // AIRPORT SUBSCRIPTION HUB</div>
+    <h1>2027 机场推荐与专线解析</h1>
+    <p style="max-width: 74ch; font-size: 1.04rem;">
+      <strong>核心要点：</strong>中文语境中的“机场”指基于 Clash/Mihomo、sing-box、Shadowrocket 等开源或跨平台客户端导入订阅链接的多节点代理服务。挑机场时切忌只看总流量数字，必须同时核对<strong>线路类型（IEPL/IPLC 专线 vs 公网中转）</strong>、<strong>节点倍率（1x vs 高倍率）</strong>、<strong>同时在线设备限制</strong>以及<strong>实际每 GB 单价</strong>。
+    </p>
+
+    <div class="table-wrap" style="margin: 28px 0 40px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>推荐顺位</th>
+            <th>机场品牌</th>
+            <th>线路架构</th>
+            <th>核验起步价</th>
+            <th>优惠码</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lineBrands.map((b) => {
+            const p = b.plans[0];
+            const m = calculatePlanMetrics(p);
+            return (
+              <tr>
+                <td class="mono">#{String(b.rank).padStart(2, '0')}</td>
+                <td><a href={`/brands/${b.slug}/`} style="color: var(--text-primary); font-weight: 650;">{b.name}</a></td>
+                <td>{b.lineType}</td>
+                <td class="mono">{formatYuan(m.effectivePrice)}/{m.cycleLabel} · {m.trafficDisplay}</td>
+                <td class="mono">{b.couponCode ?? '—'}</td>
+                <td>
+                  <AffiliateLink href={b.affiliateUrl} brandName={b.name} class="btn btn-primary btn-sm">官网入口 ↗</AffiliateLink>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>IEPL 与 IPLC 专线为何抗晚高峰波动？</h2>
+        <p>公网直连在晚间 20:00–23:30 容易受国际出口拥塞与运营商 QoS 影响；IEPL/IPLC 通过内网点对点专线承载跨境段，减少公网跳数和丢包率，因此在视频会议、AI 对话与高频办公场景下连贯性更好。</p>
+        <a href="/articles/airport-line-tech-iepl-iplc-bgp/" class="mono" style="font-size: 0.85rem;">阅读《机场线路技术解析》 →</a>
+      </div>
+      <div class="card">
+        <h2>购买机场前必查的四项隐性成本</h2>
+        <p>一是高倍率节点会导致 100GB 实际仅够 50GB 使用；二是同时在线设备数限制会影响手机+电脑+平板并发；三是年付需确认每月刷新节奏；四是需提前准备适配的客户端。</p>
+        <a href="/tools/#cost-calculator" class="mono" style="font-size: 0.85rem;">使用套餐成本计算器 →</a>
+      </div>
+    </div>
+
+    <section style="margin-top: 44px;">
+      <h2>机场选购常见问题（FAQ）</h2>
+      <div style="display: grid; gap: 12px; margin-bottom: 38px;">
+        {airportFaq.map((f) => (
+          <details class="card" style="padding: 16px 20px;" open>
+            <summary style="cursor: pointer; font-weight: 650; color: var(--text-primary);">{f.q}</summary>
+            <p style="margin: 10px 0 0; font-size: 0.92rem;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <h2>机场技术与评测延伸阅读</h2>
+      <div class="grid-3">
+        {articles.slice(0, 6).map((a) => (
+          <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+            <span class="badge badge-cyan">{a.data.categoryLabel}</span>
+            <h3 style="margin-top: 10px; font-size: 1.05rem;">{a.data.title}</h3>
+            <p style="margin: 0; font-size: 0.86rem;">{a.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

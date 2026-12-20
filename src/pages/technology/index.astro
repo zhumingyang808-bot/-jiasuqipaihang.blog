@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'technology');
+---
+
+<BaseLayout
+  title="网络技术专栏｜IEPL/IPLC 专线、VLESS 协议、DNS 分流与晚高峰排障"
+  description="深入解析网络加速器底层架构：代理转发机制、IEPL 与 IPLC 专线差异、VLESS/Trojan/Hysteria2 协议、Fake-IP DNS 机制与晚高峰拥塞定位。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '网络技术' }]} />
+    <div class="eyebrow">NETWORK ARCHITECTURE & DIAGNOSTICS</div>
+    <h1>网络技术与底层原理解析</h1>
+    <p style="max-width: 72ch;">
+      理解线路架构、加密协议与 DNS 解析机制，才能在面对节点延迟飙升、流媒体地区误判或晚高峰丢包时做出准确判断。配合 <a href="/tools/#topology-map">线路知识图谱</a> 与 <a href="/tools/#troubleshooter">网络故障排查中心</a> 可快速实战定位。
+    </p>
+
+    <div class="grid-3" style="margin-top: 28px;">
+      {articles.map((a) => (
+        <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+          <span class="badge badge-cyan">{a.data.categoryLabel}</span>
+          <h2 style="margin-top: 10px; font-size: 1.1rem;">{a.data.title}</h2>
+          <p style="margin: 0; font-size: 0.88rem;">{a.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

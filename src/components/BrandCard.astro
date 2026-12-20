@@ -1,0 +1,144 @@
+---
+import type { BrandRecord } from '../data/brands';
+import { calculatePlanMetrics, formatYuan } from '../lib/pricing';
+import { getBrandEnhancedMeta } from '../lib/brandMeta';
+import AffiliateLink from './AffiliateLink.astro';
+import BrandIcon from './BrandIcon.astro';
+
+interface Props {
+  brand: BrandRecord;
+  displayRank?: number;
+  compact?: boolean;
+}
+
+const { brand, displayRank = brand.rank, compact = false } = Astro.props;
+const meta = getBrandEnhancedMeta(brand);
+const primaryPlan = brand.plans[0];
+const metrics = calculatePlanMetrics({
+  price: primaryPlan.price,
+  discountedPrice: primaryPlan.discountedPrice,
+  cycle: primaryPlan.cycle,
+  trafficGb: primaryPlan.trafficGb,
+  annualRefreshCycles: primaryPlan.annualRefreshCycles,
+  multiplier: primaryPlan.multiplier,
+});
+
+const tierClass =
+  displayRank === 1
+    ? 'rank-card--gold'
+    : displayRank === 2
+      ? 'rank-card--silver'
+      : displayRank === 3
+        ? 'rank-card--violet'
+        : '';
+
+const tierLabel =
+  displayRank === 1
+    ? '编辑首选'
+    : displayRank === 2 || displayRank === 3
+      ? '编辑推荐'
+      : `推荐 #${String(displayRank).padStart(2, '0')}`;
+---
+
+<article class={`rank-card rank-card--compact ${tierClass}`} data-brand-slug={brand.slug}>
+  <div class="rank-card-top">
+    <div class="rank-id-group">
+      <div class="rank-medal" aria-label={`第 ${displayRank} 名`}>
+        #{String(displayRank).padStart(2, '0')}
+      </div>
+      <BrandIcon brand={brand} size={42} />
+      <div style="min-width: 0;">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 3px;">
+          <h3 style="margin: 0; font-size: 1.18rem;">
+            <a href={`/brands/${brand.slug}/`} style="color: var(--text-primary);">{brand.name}</a>
+          </h3>
+          <span class={`badge ${displayRank === 1 ? 'badge-gold' : displayRank === 3 ? 'badge-violet' : 'badge-cyan'}`}>
+            {tierLabel}
+          </span>
+          <span class="badge">{meta.category}</span>
+          {brand.couponCode && (
+            <button
+              type="button"
+              class="badge badge-violet mono copy-coupon-btn"
+              data-coupon={brand.couponCode}
+              aria-label={`复制${brand.name}优惠码 ${brand.couponCode}`}
+              style="cursor: pointer;"
+            >
+              优惠码: {brand.couponCode} · 复制
+            </button>
+          )}
+        </div>
+        <p class="line-clamp-2" style="margin: 0; font-size: 0.88rem; max-width: 68ch;">{brand.summary}</p>
+      </div>
+    </div>
+
+    <div class="rank-actions">
+      <AffiliateLink href={brand.affiliateUrl} brandName={brand.name} class="btn btn-primary btn-sm">
+        前往注册 ↗
+      </AffiliateLink>
+      <a class="btn btn-metal btn-sm" href={`/brands/${brand.slug}/`}>品牌详情</a>
+      <a class="btn btn-ghost btn-sm" href={`/compare/?brands=${brand.slug},kuaili`}>对比</a>
+    </div>
+  </div>
+
+  <div class="rank-metrics">
+    <div class="metric-item">
+      <span>套餐价格</span>
+      <strong>
+        {primaryPlan.discountedPrice ? (
+          <>
+            <span>折后参考价 {formatYuan(primaryPlan.discountedPrice)}/{metrics.cycleLabel}</span>
+            <small style="color: #9ba1b2; font-weight: 400; margin-left: 6px; text-decoration: line-through;">原价 {formatYuan(primaryPlan.price)}</small>
+          </>
+        ) : (
+          brand.entryPriceDisplay
+        )}
+      </strong>
+    </div>
+    <div class="metric-item">
+      <span>流量与单价</span>
+      <strong>{metrics.trafficDisplay} · {metrics.pricePerGbDisplay}</strong>
+    </div>
+    <div class="metric-item">
+      <span>网络线路</span>
+      <strong>{brand.lineType}</strong>
+    </div>
+    <div class="metric-item">
+      <span>资料更新</span>
+      <strong>{brand.verifiedDate} · {meta.cycleTags.join('/')}</strong>
+    </div>
+  </div>
+
+  {displayRank === 1 && !compact && (
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(109, 229, 224, 0.06); border: 1px solid rgba(109, 229, 224, 0.2); font-size: 0.8rem; color: #cfd5e3;">
+      <span style="color: var(--cyan-glacier); font-weight: 600;">主要套餐参考：</span>
+      <span>月付(IEPL) 小狸折后参考价 ¥17.60/月 150GB</span>
+      <span>·</span>
+      <span>年付(IEPL) 森狸折后参考价 ¥96/年</span>
+      <span>·</span>
+      <span>一次性(IPLC) 狸王 ¥99/100GB（优惠适用以结算页为准）</span>
+    </div>
+  )}
+</article>
+
+<script is:inline>
+  if (!window.__couponCopyBound) {
+    window.__couponCopyBound = true;
+    document.addEventListener('click', async (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('.copy-coupon-btn') : null;
+      if (!btn) return;
+      const code = btn.getAttribute('data-coupon');
+      if (!code) return;
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = `已复制 ${code}`;
+      } catch {
+        btn.textContent = `优惠码: ${code}`;
+      }
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 1800);
+    });
+  }
+</script>

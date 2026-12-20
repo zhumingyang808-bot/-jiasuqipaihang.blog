@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getTopBrands } from '../../data/brands';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+
+const top = getTopBrands(4);
+const articles = (await getCollection('articles')).filter((a) =>
+  ['vpn', 'technology'].includes(a.data.category),
+);
+const vpnFaq = [
+  {
+    q: '免费 VPN 与付费 VPN 或代理订阅有什么安全风险差异？',
+    a: '免费 VPN 往往缺乏透明商业模式，存在带宽限速、DNS 泄漏、广告注入或日志转售风险；付费服务与正规代理订阅配合开源客户端（Mihomo/sing-box）在协议透明度与可控性上明显更安全。',
+  },
+  {
+    q: '在中文网络环境下，应该选传统商业 VPN 还是现代代理机场？',
+    a: '若核心需求是公共 Wi-Fi 加密或企业内网接入，传统 WireGuard/OpenVPN 足够胜任；若核心需求是高频跨境办公、AI 工具、海外流媒体与国内外精细分流，现代 VLESS/Trojan 代理订阅体验通常更灵活。',
+  },
+  {
+    q: '如何避免使用 VPN 或代理工具时出现 DNS 泄漏？',
+    a: '在客户端启用 Fake-IP 或加密 DoH DNS 接管，关闭浏览器独立不走代理的 DoH 设置，并在需要接管命令行工具时开启 TUN 虚拟网卡模式。',
+  },
+];
+
+const vpnLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: vpnFaq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 VPN 推荐与 VPN 排行榜｜免费/付费 VPN 对比、协议安全性与代理差异"
+  description="2027 VPN 推荐支柱页：客观分析免费 VPN 风险、付费 VPN 与现代代理订阅在协议加密、分流精细度、速度机制与隐私保护上的核心差异。"
+  jsonLd={vpnLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: 'VPN 推荐' }]} />
+    <div class="eyebrow">PILLAR 04 // VPN & PROTOCOL ANALYSIS</div>
+    <h1>VPN 推荐与协议深度对比</h1>
+    <p style="max-width: 74ch; font-size: 1.04rem;">
+      <strong>核心区别：</strong>传统商业 VPN（如基于 WireGuard、OpenVPN 的全局虚拟网卡）主打全局加密隧道与隐私隐藏；而中文网络环境下高频使用的代理加速服务（VLESS、Trojan、Shadowsocks、Hysteria2）更强调<strong>精细化国内外分流</strong>与<strong>抗复杂网络干扰的跨境专线效率</strong>。
+    </p>
+
+    <div class="table-wrap" style="margin: 26px 0 38px;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th>传统全局 VPN</th>
+            <th>现代代理加速订阅（机场）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>典型协议</strong></td>
+            <td>WireGuard / OpenVPN / IKEv2</td>
+            <td>VLESS / Trojan / Shadowsocks / Hysteria2</td>
+          </tr>
+          <tr>
+            <td><strong>分流精细度</strong></td>
+            <td>通常全局接管，访问国内站点易绕路</td>
+            <td>按域名/IP/进程精细分流，国内外互不干扰</td>
+          </tr>
+          <tr>
+            <td><strong>跨境专线支持</strong></td>
+            <td>多为公网直连，晚高峰易受出口抖动影响</td>
+            <td>头部服务普遍提供 IEPL / IPLC 专线选项</td>
+          </tr>
+          <tr>
+            <td><strong>适合场景</strong></td>
+            <td>公共 Wi-Fi 加密、企业内网接入、固定海外环境</td>
+            <td>高频跨境办公、AI 工具、海外流媒体与开发者查阅资料</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>支持现代加密协议的高优先级替代方案</h2>
+    <div class="grid-2" style="margin-top: 16px;">
+      {top.map((b) => (
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+            <span class="badge badge-cyan mono">#{String(b.rank).padStart(2, '0')} · {b.entryPriceDisplay}</span>
+            <span class="badge">{b.protocols.join(' / ')}</span>
+          </div>
+          <h3><a href={`/brands/${b.slug}/`} style="color: var(--text-primary);">{b.name}</a></h3>
+          <p style="font-size: 0.9rem;">{b.summary}</p>
+          <div style="display: flex; gap: 8px;">
+            <AffiliateLink href={b.affiliateUrl} brandName={b.name} class="btn btn-primary btn-sm">官网入口 ↗</AffiliateLink>
+            <a class="btn btn-ghost btn-sm" href={`/brands/${b.slug}/`}>查看档案</a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <section style="margin-top: 44px;">
+      <h2>VPN 选购与安全常见问题（FAQ）</h2>
+      <div style="display: grid; gap: 12px; margin-bottom: 38px;">
+        {vpnFaq.map((f) => (
+          <details class="card" style="padding: 16px 20px;" open>
+            <summary style="cursor: pointer; font-weight: 650; color: var(--text-primary);">{f.q}</summary>
+            <p style="margin: 10px 0 0; font-size: 0.92rem;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <h2>VPN 与协议技术专题文章</h2>
+      <div class="grid-3">
+        {articles.slice(0, 6).map((a) => (
+          <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+            <span class="badge badge-violet">{a.data.categoryLabel}</span>
+            <h3 style="margin-top: 10px; font-size: 1.05rem;">{a.data.title}</h3>
+            <p style="margin: 0; font-size: 0.86rem;">{a.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

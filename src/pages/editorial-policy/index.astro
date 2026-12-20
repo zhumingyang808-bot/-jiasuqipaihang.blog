@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="编辑政策与收录标准｜加速器排行榜透明披露"
+  description="了解加速器排行榜的内容采编原则、编辑综合推荐排序说明、商业推广链接规范（sponsored/nofollow）与持续更新机制。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '编辑政策' }]} />
+    <div class="eyebrow">EDITORIAL GOVERNANCE</div>
+    <h1>编辑政策与收录标准</h1>
+    <div class="prose">
+      <h2>一、编辑推荐与数据排序的分层原则</h2>
+      <p>
+        本站年度综合排行榜采用编辑综合推荐顺序（综合考量套餐体系完整度、专线架构、多端适配性与站长核验记录）；同时在高性价比榜、月付榜、年付榜、不限时流量榜与套餐数据库中提供完全按公开价格与每 GB 成本排序的客观视角，方便读者按自身预算独立判断。
+      </p>
+      <h2>二、商业推广链接透明度规范</h2>
+      <p>
+        本站部分品牌官网入口包含推广邀请参数，用于支持站点服务器与内容维护。所有外部商业推广入口均统一添加 <code>rel="sponsored nofollow noopener noreferrer"</code> 与 <code>target="_blank"</code>，且绝不通过中间页劫持或修改原始地址。
+      </p>
+      <h2>三、拒绝虚假数据与模板拼凑</h2>
+      <p>
+        我们坚持每篇文章对应独立搜索需求，开篇直接给出核心结论与实用对照，拒绝生成仅替换品牌名称的批量模板页，也不虚构任何评分、延迟数字或无依据的可用率承诺。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

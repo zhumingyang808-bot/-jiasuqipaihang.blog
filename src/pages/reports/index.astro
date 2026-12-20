@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const articles = (await getCollection('articles')).filter((a) => a.data.category === 'reports');
+---
+
+<BaseLayout
+  title="深度研究与专题评测｜前六名品牌深度拆解、预算与计费模型研究"
+  description="加速器排行榜深度研究栏目：涵盖快狸、极连云、光年梯、大佬云、光速云、暮光加速独立评测，以及 20 元预算、年付/月付/不限时与倍率成本研究。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '深度研究' }]} />
+    <div class="eyebrow">IN-DEPTH REVIEWS & COST RESEARCH</div>
+    <h1>深度研究与品牌评测</h1>
+    <p style="max-width: 72ch;">
+      所有深度评测与成本研究均基于已核验的公开套餐数据与统一计费公式展开，重点评估适用场景、真实每 GB 成本、优惠码条件与潜在限制。
+    </p>
+
+    <div class="grid-3" style="margin-top: 28px;">
+      {articles.map((a) => (
+        <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+          <span class="badge badge-violet">{a.data.categoryLabel}</span>
+          <h2 style="margin-top: 10px; font-size: 1.1rem;">{a.data.title}</h2>
+          <p style="margin: 0; font-size: 0.88rem;">{a.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

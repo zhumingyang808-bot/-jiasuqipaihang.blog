@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { SITE } from '../../lib/site';
+---
+
+<BaseLayout
+  title="关于加速器排行榜｜站点定位、数据口径与编辑原则"
+  description="了解加速器排行榜（jiasuqipaihang.blog）的建站目标、统一品牌数据库维护方式、客观计费核算口径以及与游戏加速器的定位边界。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '关于我们' }]} />
+    <div class="eyebrow">ABOUT // JIASUQIPAIHANG.BLOG</div>
+    <h1>关于加速器排行榜</h1>
+    <div class="prose">
+      <p>
+        <strong>加速器排行榜（jiasuqipaihang.blog）</strong>是一个专注中文网络加速器、机场订阅、梯子与 VPN 评测、品牌数据库及客户端网络技术研究的独立内容站点。
+      </p>
+      <h2>我们的定位边界</h2>
+      <p>
+        本站仅聚焦跨境网络代理加速服务、多节点订阅、代理协议（VLESS、Trojan、Shadowsocks、Hysteria2）及跨平台客户端配置，不覆盖国内网游延迟类游戏加速器，避免搜索意图与选购建议混淆。
+      </p>
+      <h2>数据与核验原则</h2>
+      <ul>
+        <li>全站 30 家品牌的套餐价格、流量额度、优惠码与官网入口均由统一数据源驱动，保证首页、榜单、品牌档案与工具计算结果完全一致。</li>
+        <li>统一按透明公式计算月付、年付折合月均与一次性流量包的每 GB 成本，拒绝隐藏倍率或跨周期混排。</li>
+        <li>严禁虚构第三方测速截图、用户评价分数或不存在的运营历史；所有价格与优惠适用范围均提示以官网结算页面为准。</li>
+      </ul>
+      <p>最新全站核验日期：{SITE.verifiedDate}。</p>
+    </div>
+  </div>
+</BaseLayout>

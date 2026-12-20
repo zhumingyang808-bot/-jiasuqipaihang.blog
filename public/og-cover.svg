@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#08090D"/>
+  <defs>
+    <radialGradient id="glow1" cx="78%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#7654FF" stop-opacity="0.35"/>
+      <stop offset="55%" stop-color="#6DE5E0" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#08090D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="core" x1="780" y1="160" x2="1040" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F5F7"/>
+      <stop offset="42%" stop-color="#C9CDD7"/>
+      <stop offset="76%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#6DE5E0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <g stroke="#C9CDD7" stroke-opacity="0.08" stroke-width="1">
+    <path d="M0 120H1200M0 240H1200M0 360H1200M0 480H1200M200 0V630M400 0V630M600 0V630M800 0V630M1000 0V630"/>
+  </g>
+  <ellipse cx="905" cy="315" rx="205" ry="68" transform="rotate(-24 905 315)" stroke="#C9CDD7" stroke-opacity="0.45" stroke-width="2"/>
+  <ellipse cx="905" cy="315" rx="185" ry="62" transform="rotate(28 905 315)" stroke="#6DE5E0" stroke-opacity="0.55" stroke-width="1.8"/>
+  <circle cx="905" cy="315" r="88" fill="url(#core)"/>
+  <text x="84" y="185" fill="#6DE5E0" font-family="ui-monospace, monospace" font-size="22" letter-spacing="4">NEXUS // INTELLIGENCE HUB</text>
+  <text x="84" y="290" fill="#F5F5F7" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="76" font-weight="700">加速器排行榜</text>
+  <text x="84" y="362" fill="#C9CDD7" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="34">2027 网络加速器推荐与专业评测</text>
+  <text x="84" y="438" fill="#999EAD" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24">30 家核验品牌数据库 · 8 大细分榜单 · 6 项交互选购工具</text>
+  <text x="84" y="545" fill="#A78BFA" font-family="ui-monospace, monospace" font-size="22">https://jiasuqipaihang.blog/</text>
+</svg>

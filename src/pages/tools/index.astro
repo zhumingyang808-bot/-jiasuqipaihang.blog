@@ -1,0 +1,468 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS, getAllFlattenedPlans } from '../../data/brands';
+import { calculatePlanMetrics } from '../../lib/pricing';
+import { AFFILIATE_REL } from '../../lib/site';
+
+const filterBrands = BRANDS.map((b) => ({
+  rank: b.rank,
+  slug: b.slug,
+  name: b.name,
+  affiliateUrl: b.affiliateUrl,
+  entryMonthlyPrice: b.entryMonthlyPrice,
+  entryPriceDisplay: b.entryPriceDisplay,
+  maxTrafficGb: Math.max(...b.plans.map((p) => p.trafficGb ?? 0)),
+  hasYearly: b.hasYearly,
+  hasOnetime: b.hasOnetime,
+  isDedicatedLine: b.lineType.includes('专线'),
+  unlimitedDevices: b.deviceLimit.includes('不限'),
+  couponCode: b.couponCode,
+  lineType: b.lineType,
+  summary: b.summary,
+}));
+
+const calcPlans = getAllFlattenedPlans().map((p) => {
+  const m = calculatePlanMetrics(p);
+  return {
+    id: p.id,
+    label: `${p.brandName} · ${p.name}（${m.cycleLabel} ¥${m.effectivePrice} / ${m.trafficDisplay}）`,
+    price: m.effectivePrice,
+    trafficGb: p.trafficGb ?? 100,
+    cycle: p.cycle,
+    multiplier: p.multiplier,
+    brandSlug: p.brandSlug,
+    brandName: p.brandName,
+    affiliateUrl: p.affiliateUrl,
+  };
+});
+---
+
+<BaseLayout
+  title="加速器选购工具中心｜智能筛选器、成本计算器、线路图谱与故障排查"
+  description="四大交互式核心工具：按预算/流量/周期实时筛选 30 家品牌、核算节点倍率下的真实每 GB 成本、探索线路协议图谱并按症状定位网络故障。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '选购工具' }]} />
+    <div class="eyebrow">实用选购与排障工具</div>
+    <h1>加速器选购与诊断工具中心</h1>
+    <p style="max-width: 74ch;">
+      全部工具均基于本站真实品牌数据库与统一数学公式运行，支持 <a href="/compare/">多品牌并排对比</a> 与 <a href="/brands/">30 家品牌数据库</a> 联动查看。
+    </p>
+
+    <div class="tabs">
+      <a class="tab-btn active" href="#smart-filter">1. 加速器智能筛选器</a>
+      <a class="tab-btn" href="#cost-calculator">2. 套餐成本计算器</a>
+      <a class="tab-btn" href="#topology-map">3. 线路与协议知识图谱</a>
+      <a class="tab-btn" href="#troubleshooter">4. 网络故障排查中心</a>
+    </div>
+
+    <!-- Tool 1: Smart Filter -->
+    <section id="smart-filter" class="card" style="margin-top: 24px;">
+      <div class="eyebrow">工具 01 · 条件筛选</div>
+      <h2>加速器条件筛选器</h2>
+      <p>按你的实际预算上限、所需流量、付款周期偏好与线路要求，直接筛选匹配的品牌。</p>
+
+      <div class="grid-4" style="margin-bottom: 18px;">
+        <div>
+          <label for="sfBudget" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">月付预算上限（元）</label>
+          <select id="sfBudget" class="select">
+            <option value="999">不限预算</option>
+            <option value="18">18 元以内</option>
+            <option value="20" selected>20 元以内</option>
+            <option value="25">25 元以内</option>
+            <option value="30">30 元以内</option>
+          </select>
+        </div>
+        <div>
+          <label for="sfTraffic" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">最低流量需求</label>
+          <select id="sfTraffic" class="select">
+            <option value="0">不限流量</option>
+            <option value="100">≥ 100GB</option>
+            <option value="150">≥ 150GB</option>
+            <option value="250">≥ 250GB</option>
+          </select>
+        </div>
+        <div>
+          <label for="sfCycle" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">计费周期偏好</label>
+          <select id="sfCycle" class="select">
+            <option value="any">任意周期</option>
+            <option value="monthly">月付起步</option>
+            <option value="yearly">支持年付</option>
+            <option value="onetime">支持不限时流量包</option>
+          </select>
+        </div>
+        <div>
+          <label for="sfLine" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">线路与设备条件</label>
+          <select id="sfLine" class="select">
+            <option value="any">不限线路与场景</option>
+            <option value="dedicated">明确标注专线（IEPL/IPLC/企业专线）</option>
+            <option value="coupon">提供专属优惠码</option>
+            <option value="unlimited">不限同时在线设备</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="sfCount" class="mono" style="font-size: 0.86rem; color: var(--cyan-glacier); margin-bottom: 14px;"></div>
+      <div id="sfResults" class="grid-3"></div>
+    </section>
+
+    <!-- Tool 2: Cost Calculator -->
+    <section id="cost-calculator" class="card" style="margin-top: 36px;">
+      <div class="eyebrow">工具 03 · 每 GB 成本核算</div>
+      <h2>套餐真实每 GB 成本计算器</h2>
+      <p>计入节点倍率（如 1x / 1.5x / 2x）与你的实际月度使用率，避免被标称大流量误导。</p>
+
+      <div class="grid-2" style="margin-top: 16px;">
+        <div style="display: grid; gap: 14px;">
+          <div>
+            <label for="calcPreset" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">快速载入真实品牌套餐</label>
+            <select id="calcPreset" class="select">
+              {calcPlans.map((p, idx) => (
+                <option value={idx}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="calcPrice" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">实付金额（元）</label>
+              <input id="calcPrice" class="input" type="number" min="1" step="0.1" value="17.6" />
+            </div>
+            <div>
+              <label for="calcTraffic" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">标称流量（GB）</label>
+              <input id="calcTraffic" class="input" type="number" min="1" step="1" value="150" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="calcCycle" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">计费周期模式</label>
+              <select id="calcCycle" class="select">
+                <option value="monthly" selected>月付套餐（按月刷新）</option>
+                <option value="yearly">年付套餐（按年付÷12折算月均）</option>
+                <option value="onetime">一次性不限时流量包</option>
+              </select>
+            </div>
+            <div>
+              <label for="calcMultiplier" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">平均节点倍率</label>
+              <select id="calcMultiplier" class="select">
+                <option value="1" selected>1.0x（全节点 1 倍）</option>
+                <option value="1.5">1.5x（部分专线倍率）</option>
+                <option value="2">2.0x（高倍率节点）</option>
+                <option value="3">3.0x（稀缺落地节点）</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="calcUsage" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">预计实际消耗比例（%）</label>
+            <input id="calcUsage" class="input" type="number" min="10" max="100" step="5" value="80" />
+          </div>
+        </div>
+
+        <div class="card" style="background: rgba(8, 9, 13, 0.75); display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+          <div>
+            <span class="badge badge-cyan mono">REAL COST READOUT</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px;">
+              <div>
+                <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">倍率后实际可用流量</span>
+                <strong id="outUsableGb" class="mono" style="font-size: 1.4rem; color: var(--text-primary);">150.0 GB</strong>
+              </div>
+              <div>
+                <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">满额利用每 GB 成本</span>
+                <strong id="outNominalPerGb" class="mono" style="font-size: 1.4rem; color: var(--cyan-glacier);">¥0.117/GB</strong>
+              </div>
+              <div>
+                <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">按预计消耗量（GB）</span>
+                <strong id="outUsedGb" class="mono" style="font-size: 1.25rem; color: var(--titanium);">120.0 GB</strong>
+              </div>
+              <div>
+                <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">实际每 GB 有效单价</span>
+                <strong id="outRealPerGb" class="mono" style="font-size: 1.25rem; color: var(--violet-iridescent);">¥0.147/GB</strong>
+              </div>
+            </div>
+          </div>
+          <div id="calcBrandCta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tool 3: Line & Protocol Knowledge Graph -->
+    <section id="topology-map" class="card" style="margin-top: 36px;">
+      <div class="eyebrow">工具 05 · 线路与协议图谱</div>
+      <h2>线路、协议与客户端关联图谱</h2>
+      <p>点击任意线路类型，查看对应的传输特点、推荐加密协议、适配客户端与典型适用场景。</p>
+
+      <div class="tabs" id="topoTabs">
+        <button type="button" class="tab-btn active" data-topo="iepl">IEPL / IPLC 专线</button>
+        <button type="button" class="tab-btn" data-topo="tri">三网优化中转</button>
+        <button type="button" class="tab-btn" data-topo="residential">美国静态住宅家宽</button>
+        <button type="button" class="tab-btn" data-topo="dns">DNS 与分流机制</button>
+        <button type="button" class="tab-btn" data-topo="vpn">传统全局 VPN</button>
+      </div>
+
+      <div id="topoPanel" class="grid-3"></div>
+    </section>
+
+    <!-- Tool 4: Network Troubleshooter -->
+    <section id="troubleshooter" class="card" style="margin-top: 36px;">
+      <div class="eyebrow">工具 06 · 故障排查指引</div>
+      <h2>网络故障排查中心</h2>
+      <p>选择你的操作系统、客户端与具体报错现象，生成按优先级排列的排查步骤。</p>
+
+      <div class="grid-3" style="margin-bottom: 18px;">
+        <div>
+          <label for="tsOs" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">操作系统</label>
+          <select id="tsOs" class="select">
+            <option value="windows">Windows 10 / 11</option>
+            <option value="macos">macOS (Apple Silicon / Intel)</option>
+            <option value="ios">iOS / iPadOS</option>
+            <option value="android">Android</option>
+            <option value="router">OpenWrt / 旁路由</option>
+          </select>
+        </div>
+        <div>
+          <label for="tsClient" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">使用客户端</label>
+          <select id="tsClient" class="select">
+            <option value="clash">Clash Verge Rev / Mihomo</option>
+            <option value="shadowrocket">Shadowrocket</option>
+            <option value="singbox">sing-box</option>
+            <option value="v2rayng">v2rayNG</option>
+          </select>
+        </div>
+        <div>
+          <label for="tsSymptom" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">故障现象</label>
+          <select id="tsSymptom" class="select">
+            <option value="sub_fail">订阅链接更新失败 / 返回 403 或超时</option>
+            <option value="all_timeout">所有节点测速超时 / 无法握手</option>
+            <option value="cn_slow">开启代理后国内网站变慢或打不开</option>
+            <option value="ai_block">ChatGPT / 流媒体提示地区不可用</option>
+            <option value="dns_leak">DNS 泄漏或命令行工具不走代理</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="tsOutput" class="card" style="background: rgba(8, 9, 13, 0.72);"></div>
+    </section>
+  </div>
+
+  <script is:inline define:vars={{ filterBrands, calcPlans, AFFILIATE_REL }}>
+    (() => {
+      const esc = (s) =>
+        String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+      // 1. Smart Filter
+      const sfBudget = document.getElementById('sfBudget');
+      const sfTraffic = document.getElementById('sfTraffic');
+      const sfCycle = document.getElementById('sfCycle');
+      const sfLine = document.getElementById('sfLine');
+      const sfCount = document.getElementById('sfCount');
+      const sfResults = document.getElementById('sfResults');
+
+      const renderFilter = () => {
+        if (!sfResults) return;
+        const maxBudget = Number(sfBudget?.value || 999);
+        const minTraffic = Number(sfTraffic?.value || 0);
+        const cycle = sfCycle?.value || 'any';
+        const line = sfLine?.value || 'any';
+
+        const list = filterBrands.filter((b) => {
+          if (cycle === 'yearly' && !b.hasYearly) return false;
+          if (cycle === 'onetime' && !b.hasOnetime) return false;
+          if (cycle === 'monthly' && b.entryMonthlyPrice === null) return false;
+          if (maxBudget < 999 && cycle !== 'onetime') {
+            if (b.entryMonthlyPrice === null || b.entryMonthlyPrice > maxBudget) return false;
+          }
+          if (minTraffic > 0 && b.maxTrafficGb < minTraffic) return false;
+          if (line === 'dedicated' && !b.isDedicatedLine) return false;
+          if (line === 'coupon' && !b.couponCode) return false;
+          if (line === 'unlimited' && !b.unlimitedDevices) return false;
+          return true;
+        });
+
+        if (sfCount) sfCount.textContent = `筛选命中 ${list.length} 家品牌（按综合推荐顺序排列）`;
+        if (list.length === 0) {
+          sfResults.innerHTML = `<div class="card" style="grid-column:1/-1;"><p style="margin:0;">当前条件组合较严苛，建议放宽预算或流量门槛再试。</p></div>`;
+          return;
+        }
+        sfResults.innerHTML = list
+          .slice(0, 9)
+          .map(
+            (b) => `
+          <div class="card" style="background:rgba(8,9,13,0.65);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:8px;">
+                <span class="badge badge-cyan mono">#${String(b.rank).padStart(2, '0')}</span>
+                ${b.couponCode ? `<span class="badge badge-violet mono">${esc(b.couponCode)}</span>` : ''}
+              </div>
+              <h3 style="margin-bottom:6px;font-size:1.1rem;"><a href="/brands/${esc(b.slug)}/" style="color:var(--text-primary);">${esc(b.name)}</a></h3>
+              <div class="mono" style="font-size:0.84rem;color:var(--cyan-glacier);margin-bottom:6px;">${esc(b.entryPriceDisplay)}</div>
+              <p style="font-size:0.84rem;margin:0;">${esc(b.lineType)}</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="${esc(b.affiliateUrl)}" target="_blank" rel="${AFFILIATE_REL}" data-affiliate-link="true" class="btn btn-primary btn-sm">官网 ↗</a>
+              <a href="/brands/${esc(b.slug)}/" class="btn btn-ghost btn-sm">详情</a>
+            </div>
+          </div>`,
+          )
+          .join('');
+      };
+      [sfBudget, sfTraffic, sfCycle, sfLine].forEach((el) => el?.addEventListener('change', renderFilter));
+      renderFilter();
+
+      // 2. Cost Calculator
+      const calcPreset = document.getElementById('calcPreset');
+      const calcPrice = document.getElementById('calcPrice');
+      const calcTraffic = document.getElementById('calcTraffic');
+      const calcCycle = document.getElementById('calcCycle');
+      const calcMultiplier = document.getElementById('calcMultiplier');
+      const calcUsage = document.getElementById('calcUsage');
+      const outUsableGb = document.getElementById('outUsableGb');
+      const outNominalPerGb = document.getElementById('outNominalPerGb');
+      const outUsedGb = document.getElementById('outUsedGb');
+      const outRealPerGb = document.getElementById('outRealPerGb');
+      const calcBrandCta = document.getElementById('calcBrandCta');
+
+      const updateCalc = () => {
+        const price = Math.max(0.1, Number(calcPrice?.value || 0));
+        const rawTraffic = Math.max(1, Number(calcTraffic?.value || 1));
+        const cycleMode = calcCycle?.value || 'monthly';
+        const totalTraffic = cycleMode === 'yearly' ? rawTraffic * 12 : rawTraffic;
+        const mult = Math.max(0.5, Number(calcMultiplier?.value || 1));
+        const usagePct = Math.min(100, Math.max(10, Number(calcUsage?.value || 80))) / 100;
+
+        const usable = totalTraffic / mult;
+        const nominal = price / usable;
+        const used = usable * usagePct;
+        const real = price / used;
+
+        if (outUsableGb) outUsableGb.textContent = `${usable.toFixed(1)} GB${cycleMode === 'yearly' ? ' / 年' : ''}`;
+        if (outNominalPerGb) outNominalPerGb.textContent = `¥${nominal.toFixed(3)}/GB`;
+        if (outUsedGb) outUsedGb.textContent = cycleMode === 'yearly' ? `月均 ¥${(price / 12).toFixed(2)}` : `${used.toFixed(1)} GB`;
+        if (outRealPerGb) outRealPerGb.textContent = `¥${real.toFixed(3)}/GB`;
+      };
+
+      const applyPreset = () => {
+        const idx = Number(calcPreset?.value || 0);
+        const p = calcPlans[idx];
+        if (!p) return;
+        if (calcPrice) calcPrice.value = String(p.price);
+        if (calcTraffic) calcTraffic.value = String(p.trafficGb);
+        if (calcCycle) calcCycle.value = p.cycle === 'yearly' ? 'yearly' : p.cycle === 'onetime' ? 'onetime' : 'monthly';
+        if (calcMultiplier) calcMultiplier.value = String(p.multiplier || 1);
+        if (calcBrandCta) {
+          calcBrandCta.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--titanium-dim);"><a href="${esc(p.affiliateUrl)}" target="_blank" rel="${AFFILIATE_REL}" data-affiliate-link="true" class="btn btn-primary btn-sm">前往 ${esc(p.brandName)} 官网 ↗</a><a href="/brands/${esc(p.brandSlug)}/" class="btn btn-ghost btn-sm">查看 ${esc(p.brandName)} 档案</a></div>`;
+        }
+        updateCalc();
+      };
+
+      calcPreset?.addEventListener('change', applyPreset);
+      [calcPrice, calcTraffic, calcCycle, calcMultiplier, calcUsage].forEach((el) => {
+        el?.addEventListener('input', updateCalc);
+        el?.addEventListener('change', updateCalc);
+      });
+      applyPreset();
+
+      // 3. Topology Map
+      const topoData = {
+        iepl: [
+          { title: '传输链路特征', body: '通过以太网内网专线（IEPL/IPLC）直通跨境节点，规避公网国际出口拥堵，晚高峰丢包与抖动控制显著优于普通直连。' },
+          { title: '推荐加密协议', body: 'VLESS + Reality / Trojan / Shadowsocks AEAD，配合 1 倍倍率策略可兼顾速度与流量利用率。' },
+          { title: '适配客户端与代表品牌', body: 'Clash Verge Rev、Mihomo、Shadowrocket、sing-box；本站代表品牌包括快狸、飞猫、星岛梦与大佬云。' },
+        ],
+        tri: [
+          { title: '传输链路特征', body: '通过国内多线 BGP 入口中转至海外落地节点，兼顾电信/联通/移动三网接入，是 15–25 元性价比套餐的主流方案。' },
+          { title: '推荐加密协议', body: 'VLESS、Trojan、Hysteria2（弱网抗丢包优势明显）。' },
+          { title: '适配客户端与代表品牌', body: 'Clash Meta for Android、v2rayNG、Mihomo；代表品牌包括极连云、光年梯、光速云、唯兔云与逐光云。' },
+        ],
+        residential: [
+          { title: '传输链路特征', body: '使用非机房广播段的固定住宅 IP 出口，IP 风控信誉高，适合跨境电商店铺、海外社媒矩阵与高风控平台登录。' },
+          { title: '推荐加密协议', body: '独立固定落地出口 + 固定分流规则，避免频繁切换出口地区触发风控。' },
+          { title: '适配客户端与代表品牌', body: '指纹浏览器或规则指定代理组；本站已收录快狸美国静态家宽定制方案（500GB）。' },
+        ],
+        dns: [
+          { title: 'Fake-IP 与 Redir-Host 分流', body: 'Fake-IP 将海外域名先映射为保留网段（如 198.18.0.0/15）并延迟至远端节点解析，彻底规避本地 DNS 污染并降低首包握手延迟。' },
+          { title: 'DoH / DoT 加密查询与防泄漏', body: '将国内分流域名绑定阿里/腾讯 DoH，海外域名交由远端代理节点解析，同时关闭浏览器独立不走代理的 DoH 防止分流失效。' },
+          { title: '关联实战教程', body: '建议配合 Mihomo 的 sniffer 域名嗅探与 TUN 虚拟网卡，详见《DNS 泄漏原理与 Fake-IP 解析》。' },
+        ],
+        vpn: [
+          { title: '传输链路特征', body: '基于三层虚拟网卡全局接管设备全部流量，强调公共 Wi-Fi 传输加密与企业内网远程接入。' },
+          { title: '推荐加密协议', body: 'WireGuard、OpenVPN、IKEv2。' },
+          { title: '适用边界说明', body: '在需要国内外精细分流和抗晚高峰拥塞时，通常不如现代代理订阅灵活；详见本站 VPN 对比专题。' },
+        ],
+      };
+
+      const topoTabs = document.querySelectorAll('#topoTabs button');
+      const topoPanel = document.getElementById('topoPanel');
+      const renderTopo = (key) => {
+        if (!topoPanel) return;
+        const items = topoData[key] || topoData.iepl;
+        topoPanel.innerHTML = items
+          .map(
+            (it, i) =>
+              `<div class="card" style="background:rgba(8,9,13,0.68);"><span class="badge badge-cyan mono">NODE 0${i + 1}</span><h3 style="margin-top:10px;">${esc(it.title)}</h3><p style="margin:0;font-size:0.9rem;">${esc(it.body)}</p></div>`,
+          )
+          .join('');
+      };
+      topoTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          topoTabs.forEach((t) => t.classList.remove('active'));
+          btn.classList.add('active');
+          renderTopo(btn.getAttribute('data-topo'));
+        });
+      });
+      renderTopo('iepl');
+
+      // 4. Troubleshooter
+      const tsOs = document.getElementById('tsOs');
+      const tsClient = document.getElementById('tsClient');
+      const tsSymptom = document.getElementById('tsSymptom');
+      const tsOutput = document.getElementById('tsOutput');
+
+      const playbooks = {
+        sub_fail: [
+          '检查本地是否开启了旧代理或浏览器扩展冲突，尝试先关闭系统代理再更新订阅。',
+          '核对订阅 URL 是否完整复制（避免末尾多出空格或截断），并确认套餐未到期或流量未耗尽。',
+          '若返回 403/502，切换客户端的 User-Agent 或通过服务商官网重新生成订阅地址。',
+        ],
+        all_timeout: [
+          '首要检查本机系统时间与网络时间误差是否超过 60 秒（VMess/TLS 握手对时间高度敏感）。',
+          '确认客户端内核版本是否过旧（旧版 Clash 不支持 VLESS Reality 或 Hysteria2，需升级至 Mihomo/sing-box）。',
+          '切换 4G/5G 手机热点对比测试，排查公司/校园网防火墙是否拦截非常用端口。',
+        ],
+        cn_slow: [
+          '将客户端模式由“全局模式 (Global)”切换为“规则模式 (Rule)”。',
+          '更新客户端内置的 GeoSite 与 GeoIP 规则数据库，确保国内常见域名直连。',
+          '检查 DNS 设置中是否误将国内域名交由海外 DNS 解析导致 CDN 调度偏离。',
+        ],
+        ai_block: [
+          '切换至明确支持 AI/流媒体的日本、新加坡、台湾或美国节点，避开香港节点访问 OpenAI。',
+          '清理浏览器 Cookie 或使用无痕窗口重新登录，避免残留旧地区定位信息。',
+          '若需长期固定美国住宅环境，建议评估独立美国静态家宽方案。',
+        ],
+        dns_leak: [
+          '开启客户端内置 DNS 接管（推荐 Fake-IP 模式）并禁用浏览器内独立不走代理的 DoH 配置。',
+          '对于终端命令行（Git/npm/curl），开启 TUN 虚拟网卡模式或在终端配置 HTTP_PROXY 环境变量。',
+          '关闭 WebRTC 本地 IP 暴露或使用支持完整 TUN 路由的 Mihomo/sing-box 内核。',
+        ],
+      };
+
+      const renderTs = () => {
+        if (!tsOutput) return;
+        const osText = tsOs?.options[tsOs.selectedIndex]?.text || '';
+        const clientText = tsClient?.options[tsClient.selectedIndex]?.text || '';
+        const steps = playbooks[tsSymptom?.value || 'sub_fail'] || playbooks.sub_fail;
+        tsOutput.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <span class="badge badge-cyan">${esc(osText)}</span>
+            <span class="badge badge-violet">${esc(clientText)}</span>
+          </div>
+          <ol style="padding-left:20px;margin:0 0 14px;color:var(--text-primary);display:grid;gap:8px;">
+            ${steps.map((s) => `<li>${esc(s)}</li>`).join('')}
+          </ol>
+          <a href="/articles/network-troubleshooting-playbook/" class="mono" style="font-size:0.84rem;">查看完整《网络故障排查手册》 →</a>
+        `;
+      };
+      [tsOs, tsClient, tsSymptom].forEach((el) => el?.addEventListener('change', renderTs));
+      renderTs();
+    })();
+  </script>
+</BaseLayout>

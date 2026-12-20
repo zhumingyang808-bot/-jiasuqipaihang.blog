@@ -1,0 +1,29 @@
+name: Auto Submit Bing IndexNow
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # 每周一北京时间 09:00 自动复推一次最新 Sitemap URL
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for Cloudflare Pages deployment (on push)
+        if: github.event_name == 'push'
+        run: sleep 90
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Submit all Sitemap URLs to Bing IndexNow
+        run: node scripts/submit-indexnow.mjs

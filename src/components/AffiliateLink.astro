@@ -1,0 +1,23 @@
+---
+import { AFFILIATE_REL } from '../lib/site';
+
+interface Props {
+  href: string;
+  class?: string;
+  ariaLabel?: string;
+  brandName?: string;
+}
+
+const { href, class: className = 'btn btn-primary', ariaLabel, brandName } = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel={AFFILIATE_REL}
+  class={className}
+  aria-label={ariaLabel ?? (brandName ? `前往${brandName}官网入口` : undefined)}
+  data-affiliate-link="true"
+>
+  <slot />
+</a>

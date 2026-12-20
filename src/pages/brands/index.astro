@@ -1,0 +1,248 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
+import { BRANDS } from '../../data/brands';
+import { getBrandEnhancedMeta } from '../../lib/brandMeta';
+import { AFFILIATE_REL, SITE } from '../../lib/site';
+
+const enrichedBrands = BRANDS.map((b) => ({
+  ...b,
+  meta: getBrandEnhancedMeta(b),
+}));
+
+const serializedBrands = enrichedBrands.map((b) => ({
+  rank: b.rank,
+  slug: b.slug,
+  name: b.name,
+  affiliateUrl: b.affiliateUrl,
+  entryPriceDisplay: b.entryPriceDisplay,
+  entryMonthlyPrice: b.entryMonthlyPrice,
+  couponCode: b.couponCode,
+  lineType: b.lineType,
+  hasYearly: b.hasYearly,
+  hasOnetime: b.hasOnetime,
+  summary: b.summary,
+  verifiedDate: b.verifiedDate,
+  verificationStatus: b.verificationStatus,
+  category: b.meta.category,
+  monogram: b.meta.monogram,
+  accent: b.meta.accent,
+  trafficRange: b.meta.trafficRange,
+  priceSummary: b.meta.priceSummary,
+  cycleTags: b.meta.cycleTags,
+  clientSummary: b.meta.clientSummary,
+}));
+
+const brandsLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '加速器排行榜 30 家品牌数据库',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE.domain}/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="加速器品牌大全｜30 家已核验机场、梯子与加速器数据库"
+  description="完整收录 30 家已核验网络加速器与机场品牌档案，展示品牌标识、分类、套餐价格摘要、月付/年付/一次性标签、流量范围、线路与客户端支持。"
+  jsonLd={brandsLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '品牌大全' }]} />
+
+    <div class="eyebrow">收录 30 家网络加速服务品牌</div>
+    <h1>加速器品牌大全</h1>
+    <p style="max-width: 74ch;">
+      全部 30 家品牌档案统一来源于站长实测核验台账，支持按关键词、预算带、月付/年付/一次性计费类型及优惠码实时检索，保留原始推广链接与邀请码。
+    </p>
+
+    <div class="card" style="margin-bottom: 26px;">
+      <div class="grid-4">
+        <div>
+          <label for="brandSearch" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">关键词 / 分类 / 优惠码</label>
+          <input id="brandSearch" class="input" type="search" placeholder="输入品牌名、专线、IEPL 或优惠码..." />
+        </div>
+        <div>
+          <label for="budgetFilter" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">预算与周期分类</label>
+          <select id="budgetFilter" class="select">
+            <option value="all">全部品牌 (30)</option>
+            <option value="under20">20 元/月以内</option>
+            <option value="20to25">20–25 元/月</option>
+            <option value="yearly">提供年付套餐</option>
+            <option value="onetime">提供一次性不限时包</option>
+          </select>
+        </div>
+        <div>
+          <label for="couponFilter" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">优惠码筛选</label>
+          <select id="couponFilter" class="select">
+            <option value="all">全部品牌</option>
+            <option value="yes">仅看提供专属优惠码</option>
+          </select>
+        </div>
+        <div>
+          <label for="sortOrder" class="mono" style="font-size: 0.78rem; color: var(--text-muted); display: block; margin-bottom: 6px;">排序方式</label>
+          <select id="sortOrder" class="select">
+            <option value="rank">按综合推荐顺序</option>
+            <option value="priceAsc">按起步月费从低到高</option>
+            <option value="priceDesc">按起步月费从高到低</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <span id="brandResultCount" class="mono" style="font-size: 0.85rem; color: var(--cyan-glacier);">当前显示 {BRANDS.length} / {BRANDS.length} 家品牌</span>
+        <button id="brandResetBtn" type="button" class="btn btn-ghost btn-sm">重置筛选</button>
+      </div>
+    </div>
+
+    <div class="grid-3" id="brandGrid">
+      {enrichedBrands.map((brand) => (
+        <article class="card card-hover" data-brand-card={brand.slug} style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <BrandIcon brand={brand} size={44} />
+                <div>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span class="mono" style="font-size: 0.76rem; color: var(--cyan-glacier);">#{String(brand.rank).padStart(2, '0')}</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">{brand.meta.category}</span>
+                  </div>
+                  <h2 style="font-size: 1.2rem; margin: 2px 0 0;">
+                    <a href={`/brands/${brand.slug}/`} style="color: var(--text-primary);">{brand.name}</a>
+                  </h2>
+                </div>
+              </div>
+              {brand.couponCode && (
+                <span class="badge badge-violet mono">{brand.couponCode}</span>
+              )}
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+              {brand.meta.cycleTags.map((tag) => (
+                <span class="badge badge-cyan">{tag}</span>
+              ))}
+              <span class="badge">{brand.verificationStatus}</span>
+            </div>
+
+            <dl style="display: grid; grid-template-columns: 74px 1fr; gap: 6px 10px; margin: 0 0 12px; font-size: 0.84rem;">
+              <dt style="color: var(--text-muted);">价格摘要</dt>
+              <dd class="mono" style="margin: 0; color: var(--text-primary);">{brand.meta.priceSummary}</dd>
+              <dt style="color: var(--text-muted);">流量范围</dt>
+              <dd class="mono" style="margin: 0; color: var(--cyan-glacier);">{brand.meta.trafficRange}</dd>
+              <dt style="color: var(--text-muted);">线路资料</dt>
+              <dd style="margin: 0; color: var(--titanium);">{brand.lineType}</dd>
+              <dt style="color: var(--text-muted);">客户端</dt>
+              <dd style="margin: 0; color: var(--text-secondary);">{brand.meta.clientSummary}</dd>
+            </dl>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid var(--titanium-dim);">
+            <AffiliateLink href={brand.affiliateUrl} brandName={brand.name} class="btn btn-primary btn-sm">官网入口 ↗</AffiliateLink>
+            <a class="btn btn-metal btn-sm" href={`/brands/${brand.slug}/`}>独立档案</a>
+            <a class="btn btn-ghost btn-sm" href={`/compare/?brands=${brand.slug},kuaili`}>对比</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ serializedBrands, AFFILIATE_REL }}>
+    (() => {
+      const searchEl = document.getElementById('brandSearch');
+      const budgetEl = document.getElementById('budgetFilter');
+      const couponEl = document.getElementById('couponFilter');
+      const sortEl = document.getElementById('sortOrder');
+      const resetEl = document.getElementById('brandResetBtn');
+      const countEl = document.getElementById('brandResultCount');
+      const gridEl = document.getElementById('brandGrid');
+      if (!gridEl) return;
+
+      const esc = (s) =>
+        String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+      const render = () => {
+        const q = (searchEl?.value || '').trim().toLowerCase();
+        const budget = budgetEl?.value || 'all';
+        const coupon = couponEl?.value || 'all';
+        const sort = sortEl?.value || 'rank';
+
+        let list = serializedBrands.filter((b) => {
+          if (q) {
+            const hay = `${b.name} ${b.category} ${b.lineType} ${b.summary} ${b.couponCode || ''} ${b.cycleTags.join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (budget === 'under20' && !(b.entryMonthlyPrice !== null && b.entryMonthlyPrice <= 20)) return false;
+          if (budget === '20to25' && !(b.entryMonthlyPrice !== null && b.entryMonthlyPrice > 20 && b.entryMonthlyPrice <= 25)) return false;
+          if (budget === 'onetime' && !b.hasOnetime) return false;
+          if (budget === 'yearly' && !b.hasYearly) return false;
+          if (coupon === 'yes' && !b.couponCode) return false;
+          return true;
+        });
+
+        if (sort === 'priceAsc') list.sort((a, b) => (a.entryMonthlyPrice ?? 999) - (b.entryMonthlyPrice ?? 999));
+        else if (sort === 'priceDesc') list.sort((a, b) => (b.entryMonthlyPrice ?? -1) - (a.entryMonthlyPrice ?? -1));
+        else list.sort((a, b) => a.rank - b.rank);
+
+        if (countEl) countEl.textContent = `当前显示 ${list.length} / ${serializedBrands.length} 家品牌`;
+        if (list.length === 0) {
+          gridEl.innerHTML = `<div class="card" style="grid-column:1/-1;"><p style="margin:0;">未找到符合当前条件的品牌，请放宽条件后重试。</p></div>`;
+          return;
+        }
+
+        gridEl.innerHTML = list
+          .map(
+            (b) => `
+          <article class="card card-hover" data-brand-card="${esc(b.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div style="width:44px;height:44px;border-radius:11px;border:1px solid ${esc(b.accent)}77;background:#141722;display:grid;place-items:center;font-weight:700;font-size:0.85rem;color:#f5f5f7;flex-shrink:0;">${esc(b.monogram)}</div>
+                  <div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="mono" style="font-size:0.76rem;color:var(--cyan-glacier);">#${String(b.rank).padStart(2, '0')}</span>
+                      <span style="font-size:0.75rem;color:var(--text-muted);">${esc(b.category)}</span>
+                    </div>
+                    <h2 style="font-size:1.2rem;margin:2px 0 0;"><a href="/brands/${esc(b.slug)}/" style="color:var(--text-primary);">${esc(b.name)}</a></h2>
+                  </div>
+                </div>
+                ${b.couponCode ? `<span class="badge badge-violet mono">${esc(b.couponCode)}</span>` : ''}
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                ${b.cycleTags.map((t) => `<span class="badge badge-cyan">${esc(t)}</span>`).join('')}
+                <span class="badge">${esc(b.verificationStatus)}</span>
+              </div>
+              <dl style="display:grid;grid-template-columns:74px 1fr;gap:6px 10px;margin:0 0 12px;font-size:0.84rem;">
+                <dt style="color:var(--text-muted);">价格摘要</dt><dd class="mono" style="margin:0;color:var(--text-primary);">${esc(b.priceSummary)}</dd>
+                <dt style="color:var(--text-muted);">流量范围</dt><dd class="mono" style="margin:0;color:var(--cyan-glacier);">${esc(b.trafficRange)}</dd>
+                <dt style="color:var(--text-muted);">线路资料</dt><dd style="margin:0;color:var(--titanium);">${esc(b.lineType)}</dd>
+                <dt style="color:var(--text-muted);">客户端</dt><dd style="margin:0;color:var(--text-secondary);">${esc(b.clientSummary)}</dd>
+              </dl>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--titanium-dim);">
+              <a href="${esc(b.affiliateUrl)}" target="_blank" rel="${AFFILIATE_REL}" data-affiliate-link="true" class="btn btn-primary btn-sm">官网入口 ↗</a>
+              <a class="btn btn-metal btn-sm" href="/brands/${esc(b.slug)}/">独立档案</a>
+              <a class="btn btn-ghost btn-sm" href="/compare/?brands=${esc(b.slug)},kuaili">对比</a>
+            </div>
+          </article>`,
+          )
+          .join('');
+      };
+
+      [searchEl, budgetEl, couponEl, sortEl].forEach((el) => el?.addEventListener('input', render));
+      [budgetEl, couponEl, sortEl].forEach((el) => el?.addEventListener('change', render));
+      resetEl?.addEventListener('click', () => {
+        if (searchEl) searchEl.value = '';
+        if (budgetEl) budgetEl.value = 'all';
+        if (couponEl) couponEl.value = 'all';
+        if (sortEl) sortEl.value = 'rank';
+        render();
+      });
+    })();
+  </script>
+</BaseLayout>

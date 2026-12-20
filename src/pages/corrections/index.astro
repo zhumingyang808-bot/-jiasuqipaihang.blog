@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { SITE } from '../../lib/site';
+---
+
+<BaseLayout
+  title="信息纠错与更新记录｜加速器排行榜"
+  description="查看加速器排行榜的品牌数据更新日志、套餐变价核查机制以及发现信息过时时的反馈与修正流程。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '信息纠错与更新记录' }]} />
+    <div class="eyebrow">CHANGELOG & CORRECTIONS</div>
+    <h1>信息纠错与更新记录</h1>
+    <div class="prose">
+      <p>
+        网络加速服务的套餐价格、优惠活动与节点配置可能随服务商运营策略发生调整。我们坚持仅在发生实质内容更新时修改页面日期，不伪造全站刷新时间。
+      </p>
+      <h2>近期核验日志</h2>
+      <ul>
+        <li><strong>{SITE.verifiedDate}</strong>：完成 30 家品牌数据库全量对账，合并原始清单中重复条目，统一核算月付、年付与不限时套餐每 GB 成本，并上线全站 30 篇原创评测与客户端教程。</li>
+      </ul>
+      <h2>复核优先机制</h2>
+      <p>
+        当某品牌套餐发生价格调整、优惠码失效、域名迁移或客户端版本升级时，编辑团队将在统一数据源 <code>brands.ts</code> 中单点修正，并同步回归首页、排行榜、套餐表、品牌档案与相关文章引用。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

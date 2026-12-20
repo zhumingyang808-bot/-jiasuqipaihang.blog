@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const articles = (await getCollection('articles')).filter((a) =>
+  ['fanqiang', 'clients'].includes(a.data.category),
+);
+const fanqiangFaq = [
+  {
+    q: '零基础新手科学上网最少需要准备哪两样东西？',
+    a: '只需要两样：一份包含有效订阅链接的网络代理服务套餐（如月付 15–20 元入门方案），以及一款适配当前操作系统的开源客户端（如 Clash Verge Rev、Shadowrocket 或 v2rayNG）。',
+  },
+  {
+    q: '导入订阅后所有节点都显示超时，最常见原因是什么？',
+    a: '优先排查三点：本机系统时间是否与网络时间误差超过 60 秒；客户端内核是否为较新版本的 Mihomo 或 sing-box；以及当前 Wi-Fi 是否开启了旧代理插件冲突。',
+  },
+  {
+    q: '翻墙软件下载时如何避免装到仿冒或夹带木马的安装包？',
+    a: '切勿通过搜索引擎广告位下载破解版软件，务必通过开源项目官方 GitHub Release 或官方应用商店获取安装包，并养成使用独立邮箱注册服务的习惯。',
+  },
+];
+
+const fanqiangLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: fanqiangFaq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 翻墙指南与科学上网工具推荐｜翻墙软件教程与新手安全自查"
+  description="2027 翻墙推荐与科学上网指南支柱页：零基础四步上手翻墙工具与科学上网软件，涵盖订阅导入、分流配置、故障排查与隐私安全自查清单。"
+  jsonLd={fanqiangLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '翻墙指南' }]} />
+    <div class="eyebrow">PILLAR 05 // BEGINNER ONBOARDING PATH</div>
+    <h1>翻墙指南与科学上网入门</h1>
+    <p style="max-width: 74ch; font-size: 1.04rem;">
+      第一次配置跨境网络代理时，只需要按顺序完成四个独立动作即可：<strong>1. 明确流量与预算 → 2. 选择可信服务获取订阅链接 → 3. 安装对应系统的开源客户端 → 4. 启用规则分流并做好隐私隔离</strong>。
+    </p>
+
+    <div class="grid-4" style="margin: 26px 0 42px;">
+      <div class="card">
+        <span class="badge badge-cyan mono">STEP 01</span>
+        <h2 style="font-size: 1.1rem; margin-top: 10px;">确定预算与周期</h2>
+        <p style="font-size: 0.88rem;">新手建议先用 15–20 元月付实测本地宽带兼容性，满意后再考虑年付或大流量包。</p>
+        <a href="/tools/#smart-filter" class="mono" style="font-size: 0.82rem;">打开智能筛选器 →</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-cyan mono">STEP 02</span>
+        <h2 style="font-size: 1.1rem; margin-top: 10px;">安装对应客户端</h2>
+        <p style="font-size: 0.88rem;">只从官方发布渠道获取 Clash Verge Rev、Shadowrocket、sing-box 或 v2rayNG。</p>
+        <a href="/clients/" class="mono" style="font-size: 0.82rem;">前往客户端教程 →</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-violet mono">STEP 03</span>
+        <h2 style="font-size: 1.1rem; margin-top: 10px;">导入订阅与分流</h2>
+        <p style="font-size: 0.88rem;">导入订阅 URL 后选择“规则模式 (Rule)”，实现国内直连、海外走代理。</p>
+        <a href="/articles/subscription-import-and-update-guide/" class="mono" style="font-size: 0.82rem;">订阅导入手册 →</a>
+      </div>
+      <div class="card">
+        <span class="badge badge-violet mono">STEP 04</span>
+        <h2 style="font-size: 1.1rem; margin-top: 10px;">安全与排障自查</h2>
+        <p style="font-size: 0.88rem;">检查系统时间同步、DNS 防泄漏与独立邮箱注册习惯，避免账号混用风险。</p>
+        <a href="/tools/#troubleshooter" class="mono" style="font-size: 0.82rem;">打开故障排查中心 →</a>
+      </div>
+    </div>
+
+    <section style="margin-top: 40px;">
+      <h2>翻墙与科学上网常见问题（FAQ）</h2>
+      <div style="display: grid; gap: 12px; margin-bottom: 38px;">
+        {fanqiangFaq.map((f) => (
+          <details class="card" style="padding: 16px 20px;" open>
+            <summary style="cursor: pointer; font-weight: 650; color: var(--text-primary);">{f.q}</summary>
+            <p style="margin: 10px 0 0; font-size: 0.92rem;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <h2>新手必读指南与客户端教程</h2>
+    <div class="grid-3">
+      {articles.map((a) => (
+        <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+          <span class="badge badge-cyan">{a.data.categoryLabel}</span>
+          <h3 style="margin-top: 10px; font-size: 1.05rem;">{a.data.title}</h3>
+          <p style="margin: 0; font-size: 0.86rem;">{a.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+
+const beginnerTop = BRANDS.filter((b) => b.isBeginnerFriendly).slice(0, 6);
+const clientArticles = (await getCollection('articles')).filter((a) => a.data.category === 'clients');
+const tiziFaq = [
+  {
+    q: '电脑和手机同时用同一个梯子，会被限制设备数吗？',
+    a: '不同服务商政策不同。部分品牌明确标注“不限设备同时在线”（如快狸全系套餐），也有品牌按在线 IP 数限制并发。多终端用户购买前建议在品牌档案中核对设备限制字段。',
+  },
+  {
+    q: '为什么同一款梯子在别人电脑上好用，自己打开国内网站却变慢？',
+    a: '绝大多数情况是因为客户端误开了“全局模式 (Global)”而非“规则模式 (Rule)”，导致国内流量绕行海外节点。切换规则模式并更新 GeoSite 规则即可恢复。',
+  },
+  {
+    q: 'iPhone 与 Android 手机端分别推荐搭配哪款梯子客户端？',
+    a: 'iOS/iPadOS 主流推荐 Shadowrocket 或 Stash（需海外区 Apple ID）；Android 主流推荐 Clash Meta for Android 或 v2rayNG，均支持分应用代理。',
+  },
+];
+
+const tiziLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: tiziFaq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 梯子推荐与梯子排行榜｜电脑手机稳定好用的梯子及客户端搭配"
+  description="2027 梯子推荐支柱页：面向 Windows、macOS、iOS 与 Android 多设备场景，精选好用的稳定梯子、便宜梯子与全平台客户端配置教程。"
+  jsonLd={tiziLd}
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '梯子推荐' }]} />
+    <div class="eyebrow">PILLAR 03 // MULTI-PLATFORM TIZI GUIDE</div>
+    <h1>2027 梯子推荐与全平台搭配</h1>
+    <p style="max-width: 74ch; font-size: 1.04rem;">
+      <strong>选梯子核心思路：</strong>多数用户在手机和电脑上遇到“梯子不好用”，问题往往一半在线路套餐，另一半在客户端分流规则配置不当。优先选择支持标准一键订阅导入（或提供自研客户端）、不限制多设备同时在线的服务商，并按系统选择维护活跃的客户端。
+    </p>
+
+    <div class="grid-4" style="margin: 26px 0 40px;">
+      <a href="/articles/windows-client-setup-guide/" class="card card-hover">
+        <span class="badge badge-cyan mono">WINDOWS</span>
+        <h2 style="font-size: 1.12rem; margin-top: 10px;">电脑梯子 · Windows</h2>
+        <p style="font-size: 0.86rem; margin: 0;">推荐 Clash Verge Rev / Mihomo Party，支持系统代理与 TUN 全局接管。</p>
+      </a>
+      <a href="/articles/macos-client-setup-guide/" class="card card-hover">
+        <span class="badge badge-cyan mono">MACOS</span>
+        <h2 style="font-size: 1.12rem; margin-top: 10px;">电脑梯子 · macOS</h2>
+        <p style="font-size: 0.86rem; margin: 0;">适配 Apple Silicon，详解增强模式与网络扩展权限配置。</p>
+      </a>
+      <a href="/articles/ios-client-setup-guide/" class="card card-hover">
+        <span class="badge badge-violet mono">IOS / IPADOS</span>
+        <h2 style="font-size: 1.12rem; margin-top: 10px;">手机梯子 · iPhone</h2>
+        <p style="font-size: 0.86rem; margin: 0;">以 Shadowrocket 为主，详解海外区安装、分流与后台省电。</p>
+      </a>
+      <a href="/articles/android-client-setup-guide/" class="card card-hover">
+        <span class="badge badge-violet mono">ANDROID</span>
+        <h2 style="font-size: 1.12rem; margin-top: 10px;">手机梯子 · Android</h2>
+        <p style="font-size: 0.86rem; margin: 0;">覆盖 Clash Meta for Android 与 v2rayNG 分应用代理配置。</p>
+      </a>
+    </div>
+
+    <h2>适合多端上手的梯子推荐榜单</h2>
+    <div style="display: grid; gap: 16px; margin-top: 16px;">
+      {beginnerTop.map((b) => (
+        <BrandCard brand={b} compact />
+      ))}
+    </div>
+
+    <section style="margin-top: 44px;">
+      <h2>梯子选购与使用常见问题（FAQ）</h2>
+      <div style="display: grid; gap: 12px; margin-bottom: 38px;">
+        {tiziFaq.map((f) => (
+          <details class="card" style="padding: 16px 20px;" open>
+            <summary style="cursor: pointer; font-weight: 650; color: var(--text-primary);">{f.q}</summary>
+            <p style="margin: 10px 0 0; font-size: 0.92rem;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <h2>全平台客户端配置教程</h2>
+      <div class="grid-3">
+        {clientArticles.slice(0, 6).map((a) => (
+          <a href={`/articles/${a.id}/`} class="card card-hover" style="display: block;">
+            <span class="badge badge-violet">{a.data.categoryLabel}</span>
+            <h3 style="margin-top: 10px; font-size: 1.05rem;">{a.data.title}</h3>
+            <p style="margin: 0; font-size: 0.86rem;">{a.data.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const articles = (await getCollection('articles'))
+  .map((art) => {
+    const chars = (art.body?.match(/[\u4e00-\u9fff]/g) || []).length;
+    return {
+      ...art,
+      chars,
+      readMins: Math.max(4, Math.round(chars / 420)),
+    };
+  })
+  .sort((a, b) => b.chars - a.chars);
+
+const lead = articles[0];
+const rest = articles.slice(1);
+
+const categories = [
+  { id: 'all', label: `全部 (${articles.length})` },
+  { id: 'reports', label: '深度评测与研究' },
+  { id: 'clients', label: '客户端教程' },
+  { id: 'technology', label: '网络技术' },
+  { id: 'recommend', label: '选购指南' },
+  { id: 'vpn', label: 'VPN 专题' },
+  { id: 'fanqiang', label: '科学上网指南' },
+];
+---
+
+<BaseLayout
+  title="评测与教程归档｜30 篇加速器选购、品牌评测与客户端实战指南"
+  description="从套餐选择、线路区别到客户端使用，帮你解决网络加速过程中遇到的实际问题。浏览 30 篇原创深度评测、选购指南与网络技术文章。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '评测与教程' }]} />
+    <div class="eyebrow">深度评测与实用教程 · 共 {articles.length} 篇</div>
+    <h1>评测与教程归档</h1>
+    <p style="max-width: 72ch;">
+      从套餐选择、线路区别到客户端使用，帮你解决网络加速过程中遇到的实际问题。也可直接使用 <a href="/search/">站内全文搜索</a> 定位具体客户端或报错词。
+    </p>
+
+    <!-- Featured Lead Article -->
+    {lead && (
+      <a href={`/articles/${lead.id}/`} class="card card-hover" style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr); gap: 22px; align-items: center; margin: 24px 0 30px; background: linear-gradient(150deg, rgba(109, 229, 224, 0.09), rgba(23, 25, 35, 0.94)); border-color: rgba(109, 229, 224, 0.34);">
+        <div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <span class="badge badge-cyan">编辑精选</span>
+            <span class="badge badge-violet">{lead.data.categoryLabel}</span>
+            <span class="badge mono">预计阅读 {lead.readMins} 分钟</span>
+            <span class="mono" style="font-size: 0.78rem; color: var(--text-muted); align-self: center;">更新 {lead.data.updatedDate}</span>
+          </div>
+          <h2 style="font-size: clamp(1.3rem, 2.4vw, 1.75rem); margin-bottom: 10px;">{lead.data.title}</h2>
+          <p class="line-clamp-3" style="margin: 0 0 14px; font-size: 0.95rem;">{lead.data.description}</p>
+          <span class="mono" style="font-size: 0.85rem; color: var(--cyan-glacier);">阅读完整深度指南 →</span>
+        </div>
+        <div style="display: grid; place-items: center; padding: 14px; border-radius: 14px; background: rgba(8, 9, 13, 0.55); border: 1px solid var(--titanium-dim);" aria-hidden="true">
+          <svg width="160" height="106" viewBox="0 0 160 106" fill="none">
+            <rect x="8" y="8" width="144" height="90" rx="12" stroke="#C9CDD7" stroke-opacity="0.22" />
+            <circle cx="52" cy="53" r="24" stroke="#6DE5E0" stroke-opacity="0.7" stroke-width="1.5" />
+            <circle cx="108" cy="53" r="24" stroke="#A78BFA" stroke-opacity="0.65" stroke-width="1.5" />
+            <line x1="76" y1="53" x2="84" y2="53" stroke="#F5F5F7" stroke-width="2" />
+          </svg>
+        </div>
+      </a>
+    )}
+
+    <div class="tabs" id="articleCatTabs">
+      {categories.map((cat, idx) => (
+        <button type="button" class={`tab-btn ${idx === 0 ? 'active' : ''}`} data-cat={cat.id}>
+          {cat.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid-3" id="articleList">
+      {rest.map((art) => (
+        <article class="card card-hover" data-article-cat={art.data.category} style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px;">
+              <span class="badge badge-cyan">{art.data.categoryLabel}</span>
+              <span class="mono" style="font-size: 0.75rem; color: var(--text-muted);">{art.readMins} 分钟 · {art.data.updatedDate}</span>
+            </div>
+            <h2 style="font-size: 1.06rem; margin-bottom: 8px;">
+              <a href={`/articles/${art.id}/`} style="color: var(--text-primary);">{art.data.title}</a>
+            </h2>
+            <p class="line-clamp-3" style="margin: 0; font-size: 0.87rem;">{art.data.description}</p>
+          </div>
+          <a href={`/articles/${art.id}/`} class="mono" style="font-size: 0.82rem;">阅读全文 →</a>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const tabs = document.querySelectorAll('#articleCatTabs button');
+      const cards = document.querySelectorAll('#articleList [data-article-cat]');
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat');
+          tabs.forEach((t) => t.classList.remove('active'));
+          btn.classList.add('active');
+          cards.forEach((card) => {
+            const match = cat === 'all' || card.getAttribute('data-article-cat') === cat;
+            card.style.display = match ? 'flex' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

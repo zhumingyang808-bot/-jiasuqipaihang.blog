@@ -1,0 +1,45 @@
+---
+import type { BrandRecord } from '../data/brands';
+import { getBrandEnhancedMeta } from '../lib/brandMeta';
+
+interface Props {
+  brand: BrandRecord;
+  size?: number;
+}
+
+const { brand, size = 44 } = Astro.props;
+const meta = getBrandEnhancedMeta(brand);
+const gradId = `bi-${brand.slug}-${size}`;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 48 48"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  style="flex-shrink: 0; border-radius: 12px;"
+>
+  <defs>
+    <linearGradient id={gradId} x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222738" />
+      <stop offset="55%" stop-color="#11131B" />
+      <stop offset="100%" stop-color={meta.accent} stop-opacity="0.28" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="11" fill={`url(#${gradId})`} stroke={meta.accent} stroke-opacity="0.45" stroke-width="1.2" />
+  <path d="M8 12L14 6H34L40 12" stroke="#C9CDD7" stroke-opacity="0.22" stroke-width="1" />
+  <circle cx="38" cy="10" r="2.2" fill={meta.accent} />
+  <text
+    x="24"
+    y="29"
+    text-anchor="middle"
+    fill="#F5F5F7"
+    font-family="PingFang SC, Microsoft YaHei, ui-monospace, sans-serif"
+    font-size={meta.monogram.length > 2 ? '12' : '14'}
+    font-weight="700"
+  >
+    {meta.monogram}
+  </text>
+</svg>

@@ -1,0 +1,318 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
+import { BRANDS, type BrandRecord } from '../../data/brands';
+import { calculatePlanMetrics, formatYuan } from '../../lib/pricing';
+import { getBrandEnhancedMeta } from '../../lib/brandMeta';
+import { SITE } from '../../lib/site';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const brandMeta = getBrandEnhancedMeta(brand);
+
+const monthlyPlans = brand.plans.filter((p) => p.cycle === 'monthly');
+const yearlyPlans = brand.plans.filter((p) => p.cycle === 'yearly');
+const onetimePlans = brand.plans.filter((p) => p.cycle === 'onetime' || p.cycle === 'custom');
+
+const allArticles = await getCollection('articles');
+const relatedArticles = allArticles
+  .filter((a) => a.data.relatedBrands.includes(brand.slug))
+  .slice(0, 4);
+
+const peerBrands = BRANDS.filter((b) => b.slug !== brand.slug && Math.abs(b.rank - brand.rank) <= 3).slice(0, 4);
+
+const profileLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `${brand.name} 品牌档案与套餐价格详情`,
+    url: `${SITE.domain}/brands/${brand.slug}/`,
+    dateModified: brand.verifiedDate,
+    description: brand.summary,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: brandMeta.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title={`${brand.name}评测与套餐价格｜优惠码、线路架构、每GB成本与官网入口 - 加速器排行榜`}
+  description={`${brand.name}完整品牌档案：起步价 ${brand.entryPriceDisplay}，定位 ${brandMeta.category}，查看月付/年付/一次性套餐、每 GB 成本、不适合人群、购买前核对事项与官网入口。`}
+  jsonLd={profileLd}
+>
+  <div class="container section">
+    <Breadcrumb
+      items={[
+        { label: '首页', href: '/' },
+        { label: '品牌大全', href: '/brands/' },
+        { label: brand.name },
+      ]}
+    />
+
+    <!-- 1 & 2. 品牌概述、服务定位与官方入口 -->
+    <div class={`rank-card ${brand.rank === 1 ? 'rank-card--gold' : brand.rank === 2 ? 'rank-card--silver' : brand.rank === 3 ? 'rank-card--violet' : ''}`}>
+      <div class="rank-card-top">
+        <div class="rank-id-group">
+          <div class="rank-medal">#{String(brand.rank).padStart(2, '0')}</div>
+          <BrandIcon brand={brand} size={54} />
+          <div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px;">
+              <h1 style="margin: 0; font-size: clamp(1.7rem, 3.2vw, 2.5rem);">{brand.name}</h1>
+              <span class="badge badge-cyan">{brand.verificationStatus}</span>
+              <span class="badge">{brandMeta.category}</span>
+              {brand.foundedYear && <span class="badge">运营时间：{brand.foundedYear}</span>}
+              {brand.couponCode && (
+                <button
+                  type="button"
+                  class="badge badge-violet mono copy-coupon-btn"
+                  data-coupon={brand.couponCode}
+                  style="cursor: pointer;"
+                >
+                  优惠码：{brand.couponCode}{brand.couponDiscountLabel ? `（${brand.couponDiscountLabel}）` : ''} · 复制
+                </button>
+              )}
+            </div>
+            <p style="margin: 0; max-width: 68ch;">{brand.summary}</p>
+          </div>
+        </div>
+
+        <div class="rank-actions">
+          <AffiliateLink href={brand.affiliateUrl} brandName={brand.name} class="btn btn-primary">
+            前往 {brand.name} 官方入口 ↗
+          </AffiliateLink>
+          <a class="btn btn-metal" href={`/compare/?brands=${brand.slug},kuaili`}>并排对比</a>
+        </div>
+      </div>
+
+      <div class="rank-metrics">
+        <div class="metric-item">
+          <span>核验起步价</span>
+          <strong>{brand.entryPriceDisplay}</strong>
+        </div>
+        <div class="metric-item">
+          <span>流量范围</span>
+          <strong>{brandMeta.trafficRange}</strong>
+        </div>
+        <div class="metric-item">
+          <span>线路架构</span>
+          <strong>{brand.lineType}</strong>
+        </div>
+        <div class="metric-item">
+          <span>最后核验日期</span>
+          <strong>{brand.verifiedDate}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3–8. 套餐分类、月付/年付/一次性、每GB成本与流量倍率 -->
+    <section style="margin-top: 40px;">
+      <div class="eyebrow">PLANS & COST PER GB // 分周期透明核算</div>
+      <h2>{brand.name} 套餐分类与每 GB 成本明细</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+        <span class="badge badge-cyan">月付套餐：{monthlyPlans.length} 款</span>
+        <span class="badge badge-violet">年付套餐：{yearlyPlans.length} 款</span>
+        <span class="badge">一次性/定制套餐：{onetimePlans.length} 款</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>套餐名称与定位</th>
+              <th>计费周期</th>
+              <th>标价 / 折后参考</th>
+              <th>核验流量</th>
+              <th>每 GB 成本</th>
+              <th>流量倍率与刷新</th>
+              <th>设备与线路</th>
+              <th>官方入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((plan) => {
+              const m = calculatePlanMetrics(plan);
+              return (
+                <tr>
+                  <td>
+                    <strong style="color: var(--text-primary);">{plan.name}</strong>
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">{plan.positioning}</div>
+                  </td>
+                  <td><span class="badge">{m.cycleLabel}</span></td>
+                  <td class="mono">
+                    {plan.discountedPrice ? (
+                      <>
+                        <span style="color: var(--cyan-glacier); font-weight: 700;">{formatYuan(plan.discountedPrice)}</span>
+                        <span style="color: var(--text-muted); text-decoration: line-through; margin-left: 6px; font-size: 0.8rem;">{formatYuan(plan.price)}</span>
+                      </>
+                    ) : (
+                      <span style="color: var(--text-primary); font-weight: 700;">{formatYuan(plan.price)}</span>
+                    )}
+                    {m.monthlyEquivalent && plan.cycle === 'yearly' && (
+                      <div style="font-size: 0.76rem; color: var(--text-muted);">折合月均 {formatYuan(m.monthlyEquivalent)}</div>
+                    )}
+                  </td>
+                  <td class="mono">{m.trafficDisplay}</td>
+                  <td class="mono" style="color: var(--cyan-glacier); font-weight: 700;">{m.pricePerGbDisplay}</td>
+                  <td style="font-size: 0.84rem;">{plan.multiplier}x 倍率 · {plan.refreshRule}</td>
+                  <td style="font-size: 0.84rem;">{plan.deviceLimit} · {plan.lineType}</td>
+                  <td>
+                    <AffiliateLink href={brand.affiliateUrl} brandName={brand.name} class="btn btn-primary btn-sm">
+                      前往官网 ↗
+                    </AffiliateLink>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size: 0.84rem; margin-top: 10px;">
+        说明：{yearlyPlans.length === 0 ? '年付套餐资料待补充（以官网实时展示为准）；' : ''}{onetimePlans.length === 0 ? '一次性不限时套餐资料待补充（以官网实时展示为准）；' : ''}如需按节点倍率模拟实际消耗单价，请使用 <a href="/tools/#cost-calculator">套餐成本计算器</a>。
+      </p>
+    </section>
+
+    <!-- 9–14. 完整技术与条款档案 -->
+    <section style="margin-top: 40px;" class="grid-2">
+      <div class="card">
+        <h2>架构参数、客户端与政策档案</h2>
+        <dl style="display: grid; grid-template-columns: 112px 1fr; gap: 10px 14px; margin: 14px 0 0; font-size: 0.9rem;">
+          <dt style="color: var(--text-muted);">服务定位</dt>
+          <dd style="margin: 0; color: var(--text-primary);">{brandMeta.category}</dd>
+          <dt style="color: var(--text-muted);">线路架构</dt>
+          <dd style="margin: 0;">{brand.lineType}</dd>
+          <dt style="color: var(--text-muted);">协议支持</dt>
+          <dd style="margin: 0;">{brand.protocols.join(' / ')}</dd>
+          <dt style="color: var(--text-muted);">节点地区</dt>
+          <dd style="margin: 0;">{brand.regions.join('、')}</dd>
+          <dt style="color: var(--text-muted);">客户端支持</dt>
+          <dd style="margin: 0;">{brand.clients.join('、')}</dd>
+          <dt style="color: var(--text-muted);">设备数量限制</dt>
+          <dd style="margin: 0;">{brand.deviceLimit}</dd>
+          <dt style="color: var(--text-muted);">退款政策</dt>
+          <dd style="margin: 0;">{brand.refundPolicy}</dd>
+          <dt style="color: var(--text-muted);">优惠码信息</dt>
+          <dd style="margin: 0;">
+            {brand.couponCode ? (
+              <span class="mono" style="color: var(--violet-iridescent);">{brand.couponCode}{brand.couponDiscountLabel ? `（${brand.couponDiscountLabel}）` : ''}</span>
+            ) : (
+              '资料待补充（当前按官网直购价展示）'
+            )}
+          </dd>
+          <dt style="color: var(--text-muted);">资料来源</dt>
+          <dd style="margin: 0;">{brand.sourceLabel}（{brand.verifiedDate}）</dd>
+        </dl>
+      </div>
+
+      <!-- 15 & 16. 适用场景与不适合的用户 -->
+      <div style="display: grid; gap: 18px;">
+        <div class="card">
+          <h2>核心优势与适用场景</h2>
+          <ul style="padding-left: 20px; color: var(--text-secondary); margin-top: 10px;">
+            {brand.highlights.map((h) => (
+              <li style="margin-bottom: 8px;">{h}</li>
+            ))}
+          </ul>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+            {brand.scenarios.map((s) => (
+              <span class="badge badge-cyan">{s}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="card" style="border-color: rgba(167, 139, 250, 0.28);">
+          <h2>可能不适合以下用户</h2>
+          <ul style="padding-left: 20px; color: var(--text-secondary); margin: 10px 0 0;">
+            {brandMeta.notSuitableFor.map((item) => (
+              <li style="margin-bottom: 6px;">{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. 购买前核对事项 -->
+    <section style="margin-top: 36px;" class="card">
+      <div class="eyebrow">PRE-PURCHASE CHECKLIST</div>
+      <h2>购买 {brand.name} 前的 4 项核对清单</h2>
+      <ol style="padding-left: 20px; color: var(--text-secondary); display: grid; gap: 8px; margin: 12px 0 0;">
+        {brandMeta.prePurchaseChecklist.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 18. 常见问题 -->
+    <section style="margin-top: 40px;">
+      <h2>{brand.name} 常见问题（FAQ）</h2>
+      <div style="display: grid; gap: 12px;">
+        {brandMeta.faqs.map((f, i) => (
+          <details class="card" style="padding: 16px 20px;" open={i === 0}>
+            <summary style="cursor: pointer; font-weight: 650; color: var(--text-primary);">{f.q}</summary>
+            <p style="margin: 10px 0 0; font-size: 0.92rem;">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Articles -->
+    {relatedArticles.length > 0 && (
+      <section style="margin-top: 44px;">
+        <h2>与 {brand.name} 相关的深度评测与指南</h2>
+        <div class="grid-2">
+          {relatedArticles.map((art) => (
+            <a href={`/articles/${art.id}/`} class="card card-hover" style="display: block;">
+              <span class="badge badge-violet">{art.data.categoryLabel}</span>
+              <h3 style="margin-top: 10px; font-size: 1.08rem;">{art.data.title}</h3>
+              <p style="margin: 0; font-size: 0.88rem;">{art.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- 19 & 20. 相关品牌对比与官方入口 -->
+    <section style="margin-top: 44px;">
+      <h2>同梯队品牌横向对比</h2>
+      <div class="grid-4">
+        {peerBrands.map((peer) => (
+          <div class="card">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+              <BrandIcon brand={peer} size={36} />
+              <div>
+                <span class="mono" style="font-size: 0.74rem; color: var(--cyan-glacier);">#{String(peer.rank).padStart(2, '0')}</span>
+                <h3 style="margin: 0; font-size: 1.05rem;">
+                  <a href={`/brands/${peer.slug}/`} style="color: var(--text-primary);">{peer.name}</a>
+                </h3>
+              </div>
+            </div>
+            <p class="mono" style="font-size: 0.84rem; margin-bottom: 12px;">{peer.entryPriceDisplay}</p>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a class="btn btn-metal btn-sm" href={`/compare/?brands=${brand.slug},${peer.slug}`}>并排对比</a>
+              <a class="btn btn-ghost btn-sm" href={`/brands/${peer.slug}/`}>看档案</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

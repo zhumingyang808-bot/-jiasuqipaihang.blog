@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="隐私政策｜加速器排行榜"
+  description="加速器排行榜（jiasuqipaihang.blog）隐私政策：静态架构、零账号强制收集与外链安全跳转说明。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '隐私政策' }]} />
+    <div class="eyebrow">PRIVACY POLICY</div>
+    <h1>隐私政策</h1>
+    <div class="prose">
+      <p>
+        加速器排行榜采用纯静态网站架构，所有筛选器、成本计算器、品牌对比与站内搜索（Pagefind）均在您的浏览器本地运行，不要求注册本站账号，也不收集您的姓名、手机号或支付信息。
+      </p>
+      <h2>外部链接说明</h2>
+      <p>
+        点击本站指向第三方品牌官网的外部链接时，所有链接均附带 <code>noopener noreferrer</code> 属性以保护您的原页面安全并减少来源信息传递。离开本站后，您在第三方网站的操作受其自身隐私条款约束。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

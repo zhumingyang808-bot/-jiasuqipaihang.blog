@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS, getAllFlattenedPlans } from '../../data/brands';
+import { SITE } from '../../lib/site';
+---
+
+<BaseLayout
+  title="数据来源与计费核算口径｜加速器排行榜"
+  description="说明加速器排行榜 30 家品牌数据库的信息来源、月付/年付/一次性流量包每 GB 单价计算公式及定期复核机制。"
+>
+  <div class="container section">
+    <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '数据来源' }]} />
+    <div class="eyebrow">DATA METHODOLOGY</div>
+    <h1>数据来源与计费核算口径</h1>
+    <div class="prose">
+      <p>
+        当前数据库共收录 <strong>{BRANDS.length} 家品牌</strong>、<strong>{getAllFlattenedPlans().length} 条公开套餐记录</strong>，最后核验日期为 <strong>{SITE.verifiedDate}</strong>。所有信息均由站长依据公开套餐资料与实测核验整理录入。
+      </p>
+      <h2>统一计费公式</h2>
+      <ul>
+        <li><strong>月付每 GB 成本</strong> = 实付月费 ÷（月度标称流量 ÷ 节点倍率）</li>
+        <li><strong>年付折合月均</strong> = 实付年费 ÷ 12</li>
+        <li><strong>年付每 GB 成本</strong> = 实付年费 ÷ 已确认的全年累计可用流量</li>
+        <li><strong>一次性流量包每 GB 成本</strong> = 一次性付款金额 ÷ 总流量</li>
+        <li><strong>未知流量字段</strong>不按 0GB 计算，也不参与每 GB 单价排序。</li>
+      </ul>
+      <h2>折扣呈现原则</h2>
+      <p>
+        仅对明确给出折扣比例的优惠码（例如快狸 <code>kl888</code> 8 折、星岛梦 <code>nmw888</code> 新人 9 折）计算折后参考价；其余仅提供优惠码但未固定公开比例的品牌仅展示优惠码本身，具体优惠以官网结算页面为准。
+      </p>
+    </div>
+  </div>
+</BaseLayout>
